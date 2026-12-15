@@ -8,7 +8,7 @@ This repository begins with the **RSM (Resistance Significance Model) physical-i
 
 Build and test the smallest falsifiable system before adding complexity.
 
-1. **M0 — Simulation and sensor interface:** an agent with proprioception, action commands and contact-force observations.
+1. **M0 — Simulation and sensor interface:** an articulated agent with proprioception, balance, touch and efference copy.
 2. **M1 — Self-dynamics:** predict next proprioceptive state from current state and action in free space.
 3. **M2 — Resistance:** detect structured prediction residuals and encode action–force–motion traces.
 4. **M3 — Significance:** test whether internal viability variables improve action selection.
@@ -20,13 +20,13 @@ The immediate engineering priority is M0–M2. Failure at M1 or M2 is a reason t
 
 ## Current implementation
 
-The initial code provides:
-- a linear free-space dynamics baseline;
-- a prediction-residual contact detector;
-- a descriptive resistance-signature baseline computed from force and displacement traces;
-- unit tests for these components.
-
-The resistance signature is currently a **handcrafted diagnostic baseline**, not a trained neural encoder and not evidence of unsupervised object identity learning.
+- MuJoCo M0 environment: four two-joint legs, foot touch sensors, torso IMU, floor, walls and randomized movable objects.
+- Seeded reset/step interface with policy observations separated from hidden evaluation state.
+- Aligned sensorimotor episode recorder.
+- Linear free-space dynamics baseline.
+- Prediction-residual contact detector.
+- Handcrafted resistance-signature baseline (not a trained encoder).
+- Unit tests and GitHub Actions CI.
 
 ## Quick start
 
@@ -36,8 +36,11 @@ Python 3.10+ is recommended.
 python -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
+python examples/m0_smoke.py
 pytest
 ```
+
+The smoke script saves sensorimotor streams to `runs/m0_smoke.npz`. Hidden simulator parameters are not written into that file.
 
 ## Research constraints
 
@@ -50,12 +53,15 @@ pytest
 
 ## Repository map
 
+- `src/e_jepa/simulation.py` — MuJoCo body, world and sensor interface.
+- `src/e_jepa/logging.py` — aligned sensorimotor episode recorder.
 - `src/e_jepa/prediction.py` — free-space dynamics baseline.
 - `src/e_jepa/rsm.py` — residual contact detection and resistance features.
-- `tests/` — unit tests.
+- `examples/m0_smoke.py` — headless randomized-action smoke run.
+- `docs/m0_simulation.md` — M0 specification and implementation notes.
 - `docs/roadmap.md` — staged development plan.
 - `docs/experiment_protocol.md` — evaluation and reporting rules.
 
 ## Status
 
-Early research prototype. The full architecture remains proposed; performance and novelty claims require controlled experiments.
+Early research prototype. M0 must pass MuJoCo compilation and runtime tests before it is considered validated. The full architecture remains proposed; performance and novelty claims require controlled experiments.
