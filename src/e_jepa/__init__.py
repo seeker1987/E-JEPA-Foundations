@@ -6,6 +6,13 @@ from .simulation import RSMEnvironment
 from .free_space import FreeSpaceEnvironment
 from .m1 import TransitionDataset, collect_free_space_transitions, fit_and_evaluate
 from .logging import EpisodeRecorder
+from .m2 import (
+    ProbeTrace, CrossProbePairs, build_cross_probe_pairs,
+    ResistanceEncoder, evaluate_cross_probe, evaluate_reidentification,
+    evaluate_property_sensitivity, evaluate_nuisance_invariance,
+    evaluate_contact_detection,
+)
+from .m2_data import extract_contact_probes, save_probe_traces, load_probe_traces
 
 __all__ = [
     "LinearFreeSpaceModel",
@@ -17,4 +24,16 @@ __all__ = [
     "collect_free_space_transitions",
     "fit_and_evaluate",
     "EpisodeRecorder",
+    "ProbeTrace",
+    "CrossProbePairs",
+    "build_cross_probe_pairs",
+    "ResistanceEncoder",
+    "evaluate_cross_probe",
+    "evaluate_reidentification",
+    "evaluate_property_sensitivity",
+    "evaluate_nuisance_invariance",
+    "evaluate_contact_detection",
+    "extract_contact_probes",
+    "save_probe_traces",
+    "load_probe_traces",
 ]
