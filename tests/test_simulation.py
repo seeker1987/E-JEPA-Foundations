@@ -1,0 +1,62 @@
+import numpy as np
+import pytest
+
+pytest.importorskip("mujoco")
+
+from e_jepa.simulation import ACTION_SIZE, RSMEnvironment
+
+
+def test_reset_and_step_have_expected_sensor_streams():
+    env = RSMEnvironment(object_count=3, max_episode_steps=4)
+    obs, info = env.reset(seed=123)
+
+    assert info["seed"] == 123
+    assert obs["proprioception"].shape == (2 * ACTION_SIZE,)
+    assert obs["imu_acceleration"].shape == (3,)
+    assert obs["imu_angular_velocity"].shape == (3,)
+    assert obs["touch_force"].shape == (4,)
+    assert obs["efference_copy"].shape == (ACTION_SIZE,)
+    assert all(np.isfinite(value).all() for value in obs.values())
+
+    next_obs, reward, terminated, truncated, step_info = env.step(np.zeros(ACTION_SIZE))
+    assert reward == 0.0
+    assert not terminated
+    assert not truncated
+    assert step_info["actuator_output"].shape == (ACTION_SIZE,)
+    np.testing.assert_array_equal(next_obs["efference_copy"], np.zeros(ACTION_SIZE))
+    env.close()
+
+
+def test_seed_reproduces_hidden_episode_parameters_but_not_in_observation():
+    env = RSMEnvironment(object_count=4)
+    first_obs, _ = env.reset(seed=44)
+    first_eval = env.get_evaluation_state()
+    second_obs, _ = env.reset(seed=44)
+    second_eval = env.get_evaluation_state()
+
+    first_params = [item["parameters"] for item in first_eval["objects"]]
+    second_params = [item["parameters"] for item in second_eval["objects"]]
+    assert first_params == second_params
+    assert set(first_obs) == set(second_obs)
+    assert "objects" not in first_obs
+    assert "mass" not in first_obs
+    env.close()
+
+
+def test_episode_truncates_at_limit():
+    env = RSMEnvironment(object_count=0, max_episode_steps=1)
+    env.reset(seed=1)
+    _, _, terminated, truncated, _ = env.step(np.zeros(ACTION_SIZE))
+    assert not terminated
+    assert truncated
+    env.close()
+
+
+def test_invalid_actions_are_rejected():
+    env = RSMEnvironment(object_count=0)
+    env.reset(seed=2)
+    with pytest.raises(ValueError):
+        env.step(np.zeros(ACTION_SIZE + 1))
+    with pytest.raises(ValueError):
+        env.step(np.full(ACTION_SIZE, np.nan))
+    env.close()
