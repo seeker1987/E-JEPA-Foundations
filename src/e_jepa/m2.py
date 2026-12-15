@@ -434,9 +434,42 @@ def evaluate_nuisance_invariance(
     }
 
 
+def _binary_auc(labels: NDArray[np.int64], scores: NDArray[np.float64]) -> float:
+    positive = scores[labels == 1]
+    negative = scores[labels == 0]
+    if not len(positive) or not len(negative):
+        raise ValueError("contact evaluation needs positive and negative examples")
+    comparisons = (positive[:, None] > negative[None, :]).astype(float)
+    ties = (positive[:, None] == negative[None, :]).astype(float)
+    return float(np.mean(comparisons + 0.5 * ties))
+
+
+def evaluate_contact_detection(
+    labels: ArrayLike, prediction_residual: ArrayLike, touch_force: ArrayLike,
+) -> dict[str, float | int]:
+    """Compare M1 residual score with raw tactile-force magnitude on held-out labels."""
+    target = np.asarray(labels, dtype=np.int64).reshape(-1)
+    residual = np.asarray(prediction_residual, dtype=np.float64)
+    force = np.asarray(touch_force, dtype=np.float64)
+    if residual.shape[0] != len(target) or force.shape[0] != len(target):
+        raise ValueError("labels, residuals and touch force must have matching rows")
+    if not np.isin(target, [0, 1]).all():
+        raise ValueError("labels must be binary")
+    if not np.isfinite(residual).all() or not np.isfinite(force).all():
+        raise ValueError("scores must be finite")
+    residual_score = np.linalg.norm(residual.reshape(len(target), -1), axis=1)
+    force_score = np.linalg.norm(force.reshape(len(target), -1), axis=1)
+    return {
+        "examples": len(target),
+        "positive_fraction": float(target.mean()),
+        "residual_roc_auc": _binary_auc(target, residual_score),
+        "raw_touch_roc_auc": _binary_auc(target, force_score),
+    }
+
+
 __all__ = [
     "ProbeTrace", "CrossProbePairs", "build_cross_probe_pairs",
     "ResistanceEncoder", "evaluate_cross_probe",
     "evaluate_reidentification", "evaluate_property_sensitivity",
-    "evaluate_nuisance_invariance",
+    "evaluate_nuisance_invariance", "evaluate_contact_detection",
 ]
