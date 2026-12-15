@@ -24,6 +24,7 @@ The immediate engineering priority is M0–M2. Failure at M1 or M2 is a reason t
 - Seeded reset/step interface with policy observations separated from hidden evaluation state.
 - Aligned sensorimotor episode recorder.
 - Linear free-space dynamics baseline.
+- M1 contact-free collector, seed-separated validation, and per-dimension metrics against persistence.
 - Prediction-residual contact detector.
 - Handcrafted resistance-signature baseline (not a trained encoder).
 - Unit tests and GitHub Actions CI.
@@ -37,6 +38,7 @@ python -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
 python examples/m0_smoke.py
+python scripts/run_m1.py --output-dir runs/m1
 pytest
 ```
 
@@ -56,6 +58,10 @@ The smoke script saves sensorimotor streams to `runs/m0_smoke.npz`. Hidden simul
 - `src/e_jepa/simulation.py` — MuJoCo body, world and sensor interface.
 - `src/e_jepa/logging.py` — aligned sensorimotor episode recorder.
 - `src/e_jepa/prediction.py` — free-space dynamics baseline.
+- `src/e_jepa/free_space.py` — contact-free M1 environment.
+- `src/e_jepa/m1.py` — transition collection and evaluation metrics.
+- `scripts/run_m1.py` — reproducible M1 experiment runner.
+- `docs/m1_experiment.md` — M1 dataset schema and run protocol.
 - `src/e_jepa/rsm.py` — residual contact detection and resistance features.
 - `examples/m0_smoke.py` — headless randomized-action smoke run.
 - `docs/m0_simulation.md` — M0 specification and implementation notes.
