@@ -384,8 +384,59 @@ def evaluate_property_sensitivity(
     }
 
 
+def evaluate_nuisance_invariance(
+    model: ResistanceEncoder, traces: Iterable[ProbeTrace], nuisance_key: str,
+) -> dict[str, float | int | str]:
+    """Measure same-object latent stability across a named nuisance variable.
+
+    Object IDs and nuisance metadata are evaluation-only. Lower cross-condition
+    distance relative to between-object distance is desirable.
+    """
+    items = [
+        item for item in traces
+        if item.evaluation_object_id is not None
+        and item.nuisance is not None
+        and nuisance_key in item.nuisance
+    ]
+    if len(items) < 3:
+        raise ValueError("at least three labelled evaluation traces are required")
+    embeddings = [model.encode(item) for item in items]
+    cross_condition_distances, same_condition_distances, between_object_distances = [], [], []
+    for i in range(len(items)):
+        for j in range(i + 1, len(items)):
+            distance = float(np.linalg.norm(embeddings[i] - embeddings[j]))
+            same_object = items[i].evaluation_object_id == items[j].evaluation_object_id
+            same_nuisance = items[i].nuisance[nuisance_key] == items[j].nuisance[nuisance_key]
+            if same_object and same_nuisance:
+                same_condition_distances.append(distance)
+            elif same_object:
+                cross_condition_distances.append(distance)
+            else:
+                between_object_distances.append(distance)
+    if not cross_condition_distances or not between_object_distances:
+        raise ValueError("evaluation data needs same-object condition changes and different objects")
+    cross_mean = float(np.mean(cross_condition_distances))
+    between_mean = float(np.mean(between_object_distances))
+    same_mean = (
+        float(np.mean(same_condition_distances)) if same_condition_distances else 0.0
+    )
+    return {
+        "nuisance_key": nuisance_key,
+        "cross_condition_pairs": len(cross_condition_distances),
+        "same_condition_pairs": len(same_condition_distances),
+        "between_object_pairs": len(between_object_distances),
+        "same_object_cross_condition_distance": cross_mean,
+        "same_object_same_condition_distance": same_mean,
+        "between_object_distance": between_mean,
+        "cross_condition_to_between_object_ratio": (
+            float(cross_mean / between_mean) if between_mean > 0 else 0.0
+        ),
+    }
+
+
 __all__ = [
     "ProbeTrace", "CrossProbePairs", "build_cross_probe_pairs",
     "ResistanceEncoder", "evaluate_cross_probe",
     "evaluate_reidentification", "evaluate_property_sensitivity",
+    "evaluate_nuisance_invariance",
 ]
