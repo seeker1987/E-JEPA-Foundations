@@ -7,6 +7,7 @@ from e_jepa.m2 import (
     evaluate_cross_probe,
     evaluate_reidentification,
     evaluate_property_sensitivity,
+    evaluate_nuisance_invariance,
 )
 
 
@@ -29,6 +30,7 @@ def make_trace(object_id, track_id, probe_id, mass, friction, stiffness,
             "mass": mass, "friction": friction, "stiffness": stiffness,
             "damping": 2.0 + 0.1 * mass,
         },
+        nuisance={"probe_direction": str(probe_id), "probe_strength": magnitude},
     )
 
 
@@ -101,3 +103,16 @@ def test_pair_builder_requires_multiple_contact_tracks():
         assert "two contact tracks" in str(exc)
     else:
         raise AssertionError("expected insufficient-track error")
+
+
+def test_nuisance_invariance_metric_separates_conditions_from_objects():
+    train = make_population(0, 6)
+    model = ResistanceEncoder(latent_dim=5, epochs=60, seed=2).fit(
+        build_cross_probe_pairs(train, seed=3)
+    )
+    held_out = make_population(20, 4)
+    report = evaluate_nuisance_invariance(model, held_out, "probe_direction")
+    assert report["nuisance_key"] == "probe_direction"
+    assert report["cross_condition_pairs"] == 4
+    assert report["between_object_pairs"] == 24
+    assert np.isfinite(report["cross_condition_to_between_object_ratio"])
