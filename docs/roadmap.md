@@ -5,19 +5,17 @@
 **Goal:** establish a reproducible environment and a clean separation between observations, actions and evaluation-only simulator state.
 
 Required signals:
-- proprioception: joint positions and velocities, plus base motion where applicable;
-- action command and actuator output;
-- local contact force per tactile site;
-- next proprioceptive observation.
+- proprioception: joint positions and velocities;
+- balance sense: accelerations and rotation rate from a torso IMU;
+- local contact force per tactile pad;
+- efference copy of the agent's own motor command;
+- actuator output available separately for diagnostics.
 
-Evaluation-only state:
-- object identity;
-- mass, friction, stiffness and damping;
-- simulator contact flags and exact contact geometry.
+The environment contains a flat floor under gravity, boundary walls and movable blocks, spheres and cylinders. Mass, friction, stiffness and damping are randomized per episode; shape and colour are sampled independently. Object identity and physical ground truth remain evaluation-only.
 
-Do not expose evaluation-only state to the policy or representation learner.
+**Implementation:** `src/e_jepa/simulation.py` provides a headless MuJoCo ant-style body with eight actuated joints, four scalar foot touch sensors, a torso accelerometer/gyroscope, boundary walls and randomized movable objects. `src/e_jepa/logging.py` records aligned sensorimotor streams without simulator ground truth.
 
-**Exit condition:** deterministic reset/step interface, logged sensor streams, domain randomisation and an automated smoke test.
+**Exit condition:** deterministic reset/step interface, logged sensor streams, domain randomisation and an automated smoke test. MuJoCo compilation and runtime CI must pass before M0 is marked complete.
 
 ## M1 — Self-dynamics and free-space prediction
 
@@ -37,12 +35,7 @@ Test whether structured residuals identify contact more reliably than raw-force 
 
 A signature must predict responses to a *different* probe on the same object. A feature vector that only clusters the probe that created it is insufficient.
 
-Required probes should vary:
-- direction;
-- magnitude;
-- pressing versus dragging;
-- contact point;
-- agent posture and approach speed.
+Required probes should vary direction, magnitude, pressing versus dragging, contact point, agent posture and approach speed.
 
 **Primary gate:** held-out object re-identification across an interaction gap, with invariance to probe direction/strength and sensitivity to relevant physical differences. Report top-1 accuracy and confidence intervals. A 10-way 90% target may be used as a pre-registered engineering target, not as a result.
 
