@@ -26,7 +26,8 @@ The immediate engineering priority is M0–M2. Failure at M1 or M2 is a reason t
 - Linear free-space dynamics baseline.
 - M1 contact-free collector, seed-separated validation, and per-dimension metrics against persistence.
 - Prediction-residual contact detector.
-- Handcrafted resistance-signature baseline (not a trained encoder).
+- M2 learned resistance encoder prototype with cross-probe prediction and contrastive contact-track learning.
+- M2 probe-trace extraction, contact/re-identification/invariance evaluation utilities; Stage 2 gate remains unvalidated.
 - Unit tests and GitHub Actions CI.
 
 ## Quick start
@@ -63,6 +64,10 @@ The smoke script saves sensorimotor streams to `runs/m0_smoke.npz`. Hidden simul
 - `scripts/run_m1.py` — reproducible M1 experiment runner.
 - `docs/m1_experiment.md` — M1 dataset schema and run protocol.
 - `src/e_jepa/rsm.py` — residual contact detection and resistance features.
+- `src/e_jepa/m2.py` — learned cross-probe resistance encoder and evaluation metrics.
+- `src/e_jepa/m2_data.py` — contact-probe extraction and training dataset I/O.
+- `scripts/train_m2.py` — fit the M2 resistance encoder from prepared probe traces.
+- `docs/m2_experiment.md` — M2 data protocol, evaluation and limitations.
 - `examples/m0_smoke.py` — headless randomized-action smoke run.
 - `docs/m0_simulation.md` — M0 specification and implementation notes.
 - `docs/roadmap.md` — staged development plan.
