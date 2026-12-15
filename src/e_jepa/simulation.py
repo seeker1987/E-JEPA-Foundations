@@ -274,7 +274,22 @@ class RSMEnvironment:
         self._cache_addresses()
         mujoco.mj_resetData(self.model, self.data)
         mujoco.mj_forward(self.model, self.data)
-        return self._observation(), {"seed": seed, "episode_step": self.steps}
+        info = {
+            "seed": seed,
+            "episode_step": self.steps,
+            "simulator": "MuJoCo",
+            "simulator_version": getattr(mujoco, "__version__", "unknown"),
+            "domain_randomization": {
+                "object_count": self.object_count,
+                "mass_kg": [0.15, 8.0] if self.randomize_objects else [1.0, 1.0],
+                "friction": [0.15, 2.0] if self.randomize_objects else [0.8, 0.8],
+                "contact_stiffness_parameter": [300.0, 5000.0] if self.randomize_objects else [1000.0, 1000.0],
+                "contact_damping_parameter": [5.0, 80.0] if self.randomize_objects else [20.0, 20.0],
+                "shapes": ["box", "sphere", "cylinder"],
+                "shape_colour_sampled_independently": True,
+            },
+        }
+        return self._observation(), info
 
     def _observation(self) -> dict[str, np.ndarray]:
         if self.data is None:
