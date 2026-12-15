@@ -8,6 +8,7 @@ from e_jepa.m2 import (
     evaluate_reidentification,
     evaluate_property_sensitivity,
     evaluate_nuisance_invariance,
+    evaluate_contact_detection,
 )
 
 
@@ -116,3 +117,12 @@ def test_nuisance_invariance_metric_separates_conditions_from_objects():
     assert report["cross_condition_pairs"] == 4
     assert report["between_object_pairs"] == 24
     assert np.isfinite(report["cross_condition_to_between_object_ratio"])
+
+
+def test_contact_residual_is_compared_with_raw_touch_force():
+    labels = np.array([0, 0, 0, 1, 1, 1])
+    residual = np.array([[0.1], [0.2], [0.3], [1.0], [1.2], [1.4]])
+    touch = np.array([[0.1], [0.2], [0.3], [0.2], [0.3], [0.4]])
+    report = evaluate_contact_detection(labels, residual, touch)
+    assert report["residual_roc_auc"] == 1.0
+    assert report["raw_touch_roc_auc"] == 0.0
