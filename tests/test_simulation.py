@@ -60,3 +60,22 @@ def test_invalid_actions_are_rejected():
     with pytest.raises(ValueError):
         env.step(np.full(ACTION_SIZE, np.nan))
     env.close()
+
+
+def test_seeded_episode_runs_with_finite_sensor_streams():
+    env = RSMEnvironment(object_count=5, max_episode_steps=100)
+    obs, _ = env.reset(seed=2026)
+    rng = np.random.default_rng(2026)
+
+    for _ in range(100):
+        action = rng.uniform(-0.15, 0.15, size=ACTION_SIZE)
+        obs, _, terminated, truncated, info = env.step(action)
+        assert not terminated
+        assert np.isfinite(info["actuator_output"]).all()
+        assert all(np.isfinite(value).all() for value in obs.values())
+        if truncated:
+            break
+
+    assert truncated
+    assert env.steps == 100
+    env.close()
