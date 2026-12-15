@@ -12,7 +12,8 @@ The RSM developmental design specifies one small articulated, ant-style body wit
 - Four local touch sensors, one at each foot pad.
 - IMU accelerometer and gyroscope sensors mounted on the torso.
 - A flat floor, four boundary walls, and randomized movable objects.
-- Per-episode object mass, friction and contact stiffness/damping; shape and colour are independently sampled.
+- Per-episode object mass (0.15–8 kg), friction (0.15–2.0) and contact stiffness/damping solver parameters (300–5,000 and 5–80); shape and colour are independently sampled.
+- Reset metadata records the MuJoCo version and active randomisation ranges.
 - A fixed action vector in `[-1, 1]`, an efference-copy observation, and actuator output in step diagnostics.
 - Seeded resets and an explicit evaluation-only method for hidden object parameters and object poses.
 
