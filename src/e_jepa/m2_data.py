@@ -1,0 +1,147 @@
+"""Sensor-stream extraction for M2 contact probe windows.
+
+A contact mask must be derived from policy-visible sensor signals. It is kept
+separate from hidden object identity and simulator physical parameters.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Iterable
+
+import numpy as np
+
+from .m2 import ProbeTrace
+
+
+def extract_contact_probes(
+    episode_path: str | Path,
+    contact_mask: np.ndarray,
+    *,
+    window_steps: int = 16,
+    track_id_offset: int = 0,
+    evaluation_object_ids: np.ndarray | None = None,
+) -> list[ProbeTrace]:
+    """Turn one logged episode into non-overlapping probes within contact runs.
+
+    contact_mask has shape (N, pads) and should mark object-contact intervals
+    using sensor-derived logic. Do not construct it from object IDs or physical
+    parameter labels. If evaluation_object_ids is supplied, it is attached
+    solely as evaluation metadata and never enters model features.
+    """
+    if window_steps < 2 or track_id_offset < 0:
+        raise ValueError("window_steps must be >= 2 and track_id_offset non-negative")
+    with np.load(episode_path, allow_pickle=False) as data:
+        required = (
+            "action", "observation_touch_force", "next_observation_touch_force",
+            "observation_proprioception", "next_observation_proprioception",
+        )
+        missing = [key for key in required if key not in data]
+        if missing:
+            raise ValueError(f"episode is missing required arrays: {missing}")
+        action = np.asarray(data["action"], dtype=np.float64)
+        force_now = np.asarray(data["observation_touch_force"], dtype=np.float64)
+        force_next = np.asarray(data["next_observation_touch_force"], dtype=np.float64)
+        state_now = np.asarray(data["observation_proprioception"], dtype=np.float64)
+        state_next = np.asarray(data["next_observation_proprioception"], dtype=np.float64)
+
+    mask = np.asarray(contact_mask, dtype=bool)
+    n = len(action)
+    if mask.ndim != 2 or mask.shape[0] != n:
+        raise ValueError("contact_mask must have shape (episode_steps, pads)")
+    if force_now.shape != force_next.shape or force_now.shape != mask.shape:
+        raise ValueError("touch arrays and contact_mask must have matching shapes")
+    if len(state_now) != n or len(state_next) != n:
+        raise ValueError("proprioception arrays must match episode length")
+    if any(not np.isfinite(value).all()
+           for value in (action, force_now, force_next, state_now, state_next)):
+        raise ValueError("episode arrays must contain only finite values")
+    if evaluation_object_ids is not None:
+        eval_ids = np.asarray(evaluation_object_ids, dtype=np.int64)
+        if eval_ids.shape != mask.shape:
+            raise ValueError("evaluation_object_ids must match contact_mask shape")
+    else:
+        eval_ids = None
+
+    force = 0.5 * (force_now + force_next)
+    motion = state_next - state_now
+    traces: list[ProbeTrace] = []
+    track_id = int(track_id_offset)
+
+    for pad in range(mask.shape[1]):
+        active = mask[:, pad]
+        starts = np.flatnonzero(active & np.r_[True, ~active[:-1]])
+        ends = np.flatnonzero(active & np.r_[~active[1:], True]) + 1
+        for start, end in zip(starts, ends):
+            segment_length = int(end - start)
+            n_windows = segment_length // window_steps
+            if n_windows < 2:
+                continue
+            segment_ids = None
+            if eval_ids is not None:
+                candidate_ids = eval_ids[start:end, pad]
+                candidate_ids = candidate_ids[candidate_ids >= 0]
+                if len(candidate_ids):
+                    values, counts = np.unique(candidate_ids, return_counts=True)
+                    segment_ids = int(values[np.argmax(counts)])
+            for probe_id in range(n_windows):
+                left = int(start + probe_id * window_steps)
+                right = left + window_steps
+                traces.append(ProbeTrace(
+                    action=action[left:right].copy(),
+                    force=force[left:right, pad:pad + 1].copy(),
+                    motion=motion[left:right].copy(),
+                    contact_track_id=track_id,
+                    probe_id=probe_id,
+                    evaluation_object_id=segment_ids,
+                ))
+            track_id += 1
+    return traces
+
+
+def save_probe_traces(path: str | Path, traces: Iterable[ProbeTrace]) -> Path:
+    """Save learning inputs only. Evaluation IDs/properties are deliberately omitted."""
+    items = list(traces)
+    if not items:
+        raise ValueError("cannot save an empty probe dataset")
+    lengths = {len(item.action) for item in items}
+    action_dims = {item.action.shape[1] for item in items}
+    force_dims = {item.force.shape[1] for item in items}
+    motion_dims = {item.motion.shape[1] for item in items}
+    if any(len(values) != 1 for values in (lengths, action_dims, force_dims, motion_dims)):
+        raise ValueError("all probes must have matching time and feature dimensions")
+    destination = Path(path)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(
+        destination,
+        action=np.stack([item.action for item in items]),
+        force=np.stack([item.force for item in items]),
+        motion=np.stack([item.motion for item in items]),
+        contact_track_id=np.asarray([item.contact_track_id for item in items], dtype=np.int64),
+        probe_id=np.asarray([item.probe_id for item in items], dtype=np.int64),
+    )
+    return destination
+
+
+def load_probe_traces(path: str | Path) -> list[ProbeTrace]:
+    """Load a training dataset with no object identity or physical-property labels."""
+    with np.load(path, allow_pickle=False) as data:
+        required = ("action", "force", "motion", "contact_track_id", "probe_id")
+        missing = [key for key in required if key not in data]
+        if missing:
+            raise ValueError(f"probe dataset is missing arrays: {missing}")
+        arrays = {key: np.asarray(data[key]) for key in required}
+    n = len(arrays["action"])
+    if any(len(value) != n for value in arrays.values()):
+        raise ValueError("probe dataset arrays must have matching rows")
+    return [
+        ProbeTrace(
+            action=arrays["action"][i], force=arrays["force"][i],
+            motion=arrays["motion"][i],
+            contact_track_id=int(arrays["contact_track_id"][i]),
+            probe_id=int(arrays["probe_id"][i]),
+        )
+        for i in range(n)
+    ]
+
+
+__all__ = ["extract_contact_probes", "save_probe_traces", "load_probe_traces"]
