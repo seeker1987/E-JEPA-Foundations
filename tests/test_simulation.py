@@ -11,6 +11,9 @@ def test_reset_and_step_have_expected_sensor_streams():
     obs, info = env.reset(seed=123)
 
     assert info["seed"] == 123
+    assert info["simulator"] == "MuJoCo"
+    assert info["simulator_version"] != "unknown"
+    assert info["domain_randomization"]["mass_kg"] == [0.15, 8.0]
     assert obs["proprioception"].shape == (2 * ACTION_SIZE,)
     assert obs["imu_acceleration"].shape == (3,)
     assert obs["imu_angular_velocity"].shape == (3,)
