@@ -205,8 +205,10 @@ class RSMEnvironment:
 
         # Movable objects are placed around the agent, with enough clearance at reset.
         positions = (
-            (0.75, 0.45), (0.85, -0.48), (-0.75, 0.48), (-0.85, -0.48), (1.25, 0.0),
-            (0.0, 1.15), (0.0, -1.15), (1.55, 0.75), (1.55, -0.75), (-1.5, 0.0),
+            # First four objects sit within reach of the forward/rear leg sweep.
+            (0.52, 0.11), (0.52, -0.11), (-0.52, 0.11), (-0.52, -0.11),
+            (0.0, 0.62), (0.0, -0.62), (1.15, 0.45), (1.15, -0.45),
+            (-1.15, 0.45), (-1.15, -0.45),
         )
         for obj in self.object_parameters:
             px, py = positions[obj.object_id]
