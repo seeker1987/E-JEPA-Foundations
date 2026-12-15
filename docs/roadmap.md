@@ -31,13 +31,13 @@ Begin with the linear baseline in this repository. Compare it with a small recur
 Compute the free-space prediction residual:
 `epsilon_t = s_(t+1) - F(s_t, a_t)`.
 
-Test whether structured residuals identify contact more reliably than raw-force thresholds. Extract action–force–motion traces and build resistance representations.
+**Implementation:** `src/e_jepa/m2.py` provides a learned resistance encoder trained with cross-probe response prediction and a contrastive term. Pair positives use uninterrupted contact-track continuity; object IDs and physical parameters are excluded from fitting. Evaluation functions cover cross-probe prediction, held-out re-identification, nuisance invariance, physical-property sensitivity and residual-vs-touch contact detection. `src/e_jepa/m2_data.py` extracts fixed windows from logged episodes using a separately supplied sensor-derived contact mask. See `docs/m2_experiment.md`.
 
-A signature must predict responses to a *different* probe on the same object. A feature vector that only clusters the probe that created it is insufficient.
+A signature must predict responses to a *different* probe on the same object. A feature vector that only clusters the probe that created it is insufficient. Probes should vary direction, magnitude, pressing versus dragging, contact point, posture and approach speed.
 
-Required probes should vary direction, magnitude, pressing versus dragging, contact point, agent posture and approach speed.
+**Primary gate:** held-out object re-identification across an interaction gap, with invariance to probe direction/strength and sensitivity to relevant physical differences. Report top-1 accuracy and confidence intervals. A 10-way 90% target is illustrative, not a result.
 
-**Primary gate:** held-out object re-identification across an interaction gap, with invariance to probe direction/strength and sensitivity to relevant physical differences. Report top-1 accuracy and confidence intervals. A 10-way 90% target may be used as a pre-registered engineering target, not as a result.
+**Current limitation:** M0 scalar foot touch and proprioception do not yet provide object-relative displacement/deformation. The current motion channel is an agent-side proprioceptive proxy, and automatic object-contact segmentation is not validated. M2 code is an experimental learning core; the Stage 2 gate remains open.
 
 ## M3 — Significance and viability
 
