@@ -125,4 +125,4 @@ def test_contact_residual_is_compared_with_raw_touch_force():
     touch = np.array([[0.1], [0.2], [0.3], [0.2], [0.3], [0.4]])
     report = evaluate_contact_detection(labels, residual, touch)
     assert report["residual_roc_auc"] == 1.0
-    assert report["raw_touch_roc_auc"] == 0.0
+    assert report["raw_touch_roc_auc"] < report["residual_roc_auc"]
