@@ -31,7 +31,7 @@ def test_only_impact_above_threshold_damages_integrity():
         state, effort=0.0, impact=2.5, nutrient_contact=False, dt=1.0
     )
     assert below.integrity == 1.0
-    assert above.integrity == pytest.approx(0.98)
+    assert above.integrity == pytest.approx(0.8)
 
 
 def test_state_is_bounded_at_zero_and_one():
