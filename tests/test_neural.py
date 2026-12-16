@@ -8,7 +8,13 @@ def test_neural_forward_model_learns_nonlinear_dynamics():
     rng = np.random.default_rng(4)
     state = rng.normal(size=(600, 6))
     action = rng.uniform(-1, 1, size=(600, 3))
-    delta = np.concatenate(\n        [0.08 * np.tanh(state[:, :3] + action),\n         0.015 * state[:, 3:6] ** 2], axis=1\n    )
+    delta = np.concatenate(
+        [
+            0.08 * np.tanh(state[:, :3] + action),
+            0.015 * state[:, 3:6] ** 2,
+        ],
+        axis=1,
+    )
     target = state + delta
     model = NeuralFreeSpaceModel(
         hidden_dim=48, learning_rate=0.003, epochs=180, batch_size=64, seed=3
