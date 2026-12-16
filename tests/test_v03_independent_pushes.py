@@ -12,7 +12,8 @@ def test_seed_controls_independent_episode_variation():
     assert all(np.isfinite(v).all() for v in s.values()) and all(np.isfinite(v).all() for v in e.values())
 def test_sweep_records_independent_episodes_and_keeps_labels_out(tmp_path):
     s,e,r=mod.collect_sweep(tmp_path,2,900,masses=(0.5,1.),frictions=(0.2,1.4),stiffnesses=(1000.,))
-    assert len(r)==4 and set(np.unique(e["episode_id"]))=={0,1,2,3}
+    assert len(r)==8 and set(np.unique(e["episode_id"]))==set(range(8))
+    assert len(np.unique(e["condition_id"]))==4
     assert "condition_id" not in s and "mass" not in s
     assert all(x["contact_samples_above_0_01N"]>0 for x in r)
     assert all(np.isfinite(v).all() for v in s.values())
