@@ -19,19 +19,8 @@ from e_jepa.m2_data import (
     estimate_floor_shear_threshold,
     evaluate_contact_candidates,
 )
-from e_jepa.simulation import ACTION_SIZE, LEG_NAMES, RSMEnvironment
-
-
-def excitation(step: int, rng: np.random.Generator) -> np.ndarray:
-    """Deterministic, label-free multi-leg probing excitation."""
-    phase = step * 0.045
-    action = np.zeros(ACTION_SIZE, dtype=np.float64)
-    for leg_index in range(len(LEG_NAMES)):
-        offset = leg_index * np.pi / 2.0
-        action[2 * leg_index] = 0.55 * np.sin(phase + offset)
-        action[2 * leg_index + 1] = 0.55 * np.sin(0.7 * phase + offset + np.pi / 2)
-    action += rng.normal(0.0, 0.025, size=ACTION_SIZE)
-    return np.clip(action, -0.8, 0.8)
+from e_jepa.simulation import RSMEnvironment
+from e_jepa.probing import scripted_probe_excitation
 
 
 def collect_episode(
@@ -53,7 +42,7 @@ def collect_episode(
     deflections, touch, labels = [], [], []
 
     for step in range(steps):
-        action = excitation(step, rng)
+        action = scripted_probe_excitation(step, rng)
         next_observation, _, _, truncated, info = env.step(action)
         recorder.record(
             observation, action, next_observation,
