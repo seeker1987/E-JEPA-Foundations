@@ -13,6 +13,59 @@ import numpy as np
 from .m2 import ProbeTrace
 
 
+def estimate_floor_shear_threshold(
+    floor_only_pad_deflection: np.ndarray,
+    *,
+    quantile: float = 0.995,
+    safety_factor: float = 1.25,
+) -> float:
+    """Calibrate a lateral-deflection threshold from floor-only episodes.
+
+    This is a calibration heuristic for candidate *lateral* object contacts.
+    It does not guarantee floor rejection and cannot detect purely normal
+    contacts. Validate it against evaluation-only simulator contact labels.
+    """
+    values = np.asarray(floor_only_pad_deflection, dtype=np.float64)
+    if values.ndim != 3 or values.shape[0] < 2 or values.shape[2] != 3:
+        raise ValueError("floor_only_pad_deflection must have shape (N, pads, 3), N >= 2")
+    if not np.isfinite(values).all():
+        raise ValueError("floor-only deflections must be finite")
+    if not 0.0 < quantile < 1.0:
+        raise ValueError("quantile must be between 0 and 1")
+    if not np.isfinite(safety_factor) or safety_factor < 1.0:
+        raise ValueError("safety_factor must be finite and >= 1")
+    shear = np.linalg.norm(values[..., :2], axis=-1)
+    return float(np.quantile(shear, quantile) * safety_factor)
+
+
+def derive_sensor_contact_candidates(
+    touch_force: np.ndarray,
+    pad_deflection: np.ndarray,
+    *,
+    shear_threshold: float,
+    min_touch_force: float = 0.1,
+) -> np.ndarray:
+    """Candidate mask for lateral contacts using only policy-visible sensors.
+
+    A pad is marked when it carries normal load and lateral carriage travel
+    exceeds a threshold calibrated on floor-only data. This is a heuristic,
+    not a validated general object-contact detector.
+    """
+    touch = np.asarray(touch_force, dtype=np.float64)
+    deflection = np.asarray(pad_deflection, dtype=np.float64)
+    if touch.ndim != 2:
+        raise ValueError("touch_force must have shape (steps, pads)")
+    if deflection.shape != (*touch.shape, 3):
+        raise ValueError("pad_deflection must have shape (steps, pads, 3)")
+    if not np.isfinite(touch).all() or not np.isfinite(deflection).all():
+        raise ValueError("sensor arrays must be finite")
+    if (not np.isfinite(shear_threshold) or shear_threshold < 0.0
+            or not np.isfinite(min_touch_force) or min_touch_force < 0.0):
+        raise ValueError("thresholds must be finite and non-negative")
+    lateral_travel = np.linalg.norm(deflection[..., :2], axis=-1)
+    return (touch >= min_touch_force) & (lateral_travel > shear_threshold)
+
+
 def extract_contact_probes(
     episode_path: str | Path,
     contact_mask: np.ndarray,
@@ -170,4 +223,7 @@ def load_probe_traces(path: str | Path) -> list[ProbeTrace]:
     ]
 
 
-__all__ = ["extract_contact_probes", "save_probe_traces", "load_probe_traces"]
+__all__ = [
+    "estimate_floor_shear_threshold", "derive_sensor_contact_candidates",
+    "extract_contact_probes", "save_probe_traces", "load_probe_traces",
+]
