@@ -9,7 +9,11 @@ The RSM developmental design specifies one small articulated, ant-style body wit
 `RSMEnvironment` implements a headless MuJoCo environment with:
 
 - A free-base torso and four two-joint legs (eight actuated joints).
-- Four local touch sensors, one at each foot pad.
+- Four scalar normal-force touch sensors, one at each foot pad.
+- A compliant three-axis tactile carriage behind each pad, with observable
+  x/y/z deflection and velocity.
+- A quasi-static three-axis pad reaction-force estimate from the known
+  spring-damper calibration; pad inertia is not included.
 - IMU accelerometer and gyroscope sensors mounted on the torso.
 - A flat floor, four boundary walls, and randomized movable objects.
 - Per-episode object mass (0.15–8 kg), friction (0.15–2.0) and contact stiffness/damping solver parameters (300–5,000 and 5–80); shape and colour are independently sampled.
@@ -25,6 +29,9 @@ The policy-facing observation fields are:
 | `imu_acceleration` | Three-axis torso accelerometer |
 | `imu_angular_velocity` | Three-axis torso gyroscope |
 | `touch_force` | One normal-force value per foot pad |
+| `tactile_pad_deflection` | Three-axis local tactile-pad displacement, per foot |
+| `tactile_pad_deflection_velocity` | Three-axis local tactile-pad velocity, per foot |
+| `tactile_pad_force_estimate` | Three-axis quasi-static spring-damper force estimate, per foot |
 | `efference_copy` | The latest clipped motor command |
 
 Actuator output is returned in diagnostic `info`, not in the policy observation. Ground-truth object identity and physical parameters are returned only by `get_evaluation_state()` and must not be passed into a learner.
@@ -50,7 +57,9 @@ The smoke script records aligned observations, actions, actuator outputs and tim
 ## Known limitations
 
 - This is an initial ant-style body, not a validated locomotion controller.
-- Foot touch sensors provide scalar normal-force measurements, not full 3-D tactile arrays.
+- The compliant tactile carriage is a simplified sensor model, not a validated hardware skin model.
+- The spring-damper force estimate omits pad inertia and requires calibration against known loads.
+- Pad deflection measures local sensor deformation, not whole-object displacement or deformation.
 - The contact stiffness/damping mapping uses MuJoCo's direct-format contact solver parameters; it is a simulator control parameterisation, not a claim of exact material constitutive modelling.
 - No policy, curiosity mechanism, learned body schema or resistance encoder is implemented in M0.
 - MuJoCo compilation and runtime tests must pass in CI before this environment is treated as validated.
