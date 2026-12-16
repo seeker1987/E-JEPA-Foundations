@@ -18,6 +18,9 @@ def test_reset_and_step_have_expected_sensor_streams():
     assert obs["imu_acceleration"].shape == (3,)
     assert obs["imu_angular_velocity"].shape == (3,)
     assert obs["touch_force"].shape == (4,)
+    assert obs["tactile_pad_deflection"].shape == (4, 3)
+    assert obs["tactile_pad_deflection_velocity"].shape == (4, 3)
+    assert obs["tactile_pad_force_estimate"].shape == (4, 3)
     assert obs["efference_copy"].shape == (ACTION_SIZE,)
     assert all(np.isfinite(value).all() for value in obs.values())
 
@@ -52,6 +55,10 @@ def test_episode_truncates_at_limit():
     _, _, terminated, truncated, _ = env.step(np.zeros(ACTION_SIZE))
     assert not terminated
     assert truncated
+    evaluation_mask = env.get_evaluation_object_contact_mask()
+    assert evaluation_mask.shape == (4,)
+    assert evaluation_mask.dtype == np.bool_
+    assert not evaluation_mask.any(), "floor support must not count as object contact"
     env.close()
 
 
@@ -78,10 +85,17 @@ def test_seeded_episode_runs_with_finite_sensor_streams():
         assert np.isfinite(info["actuator_output"]).all()
         assert all(np.isfinite(value).all() for value in obs.values())
         max_pad_force = max(max_pad_force, float(obs["touch_force"].max()))
+        np.testing.assert_allclose(
+            obs["tactile_pad_force_estimate"],
+            250.0 * obs["tactile_pad_deflection"]
+            + 2.0 * obs["tactile_pad_deflection_velocity"],
+            rtol=1e-5, atol=1e-6,
+        )
         if truncated:
             break
 
     assert truncated
     assert env.steps == 100
     assert max_pad_force > 0.0, "foot touch sensors should register floor contact"
+    assert np.abs(obs["tactile_pad_deflection"]).max() > 0.0
     env.close()
