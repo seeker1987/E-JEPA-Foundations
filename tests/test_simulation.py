@@ -18,6 +18,8 @@ def test_reset_and_step_have_expected_sensor_streams():
     assert obs["imu_acceleration"].shape == (3,)
     assert obs["imu_angular_velocity"].shape == (3,)
     assert obs["touch_force"].shape == (4,)
+    assert obs["tactile_pad_deflection"].shape == (4, 3)
+    assert obs["tactile_pad_deflection_velocity"].shape == (4, 3)
     assert obs["efference_copy"].shape == (ACTION_SIZE,)
     assert all(np.isfinite(value).all() for value in obs.values())
 
