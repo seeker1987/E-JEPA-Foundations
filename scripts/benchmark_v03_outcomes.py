@@ -20,14 +20,14 @@ def ridge_fit_predict(x_train, y_train, x_test, alpha=10.0):
     return xte @ weights + target_mean
 
 
-def make_samples(sensor, evaluation, horizon, history=10):
+def make_samples(sensor, evaluation, horizon, history=10, return_episode_ids=False):
     episode_ids = evaluation["episode_id"].reshape(-1)
     raw = np.concatenate(
         [sensor["command"], sensor["pusher_position_velocity"], sensor["touch_force"]],
         axis=1,
     )
     positions = evaluation["object_position"]
-    features, targets, conditions = [], [], []
+    features, targets, conditions, sample_episode_ids = [], [], [], []
     for episode_id in np.unique(episode_ids):
         indices = np.flatnonzero(episode_ids == episode_id)
         for t in range(history - 1, len(indices) - horizon):
@@ -35,7 +35,11 @@ def make_samples(sensor, evaluation, horizon, history=10):
             features.append(raw[indices[t-history+1:t+1]].reshape(-1))
             targets.append(positions[indices[t+horizon]] - positions[index])
             conditions.append(int(evaluation["condition_id"][index, 0]))
-    return np.asarray(features), np.asarray(targets), np.asarray(conditions)
+            sample_episode_ids.append(int(episode_id))
+    result = (np.asarray(features), np.asarray(targets), np.asarray(conditions))
+    if return_episode_ids:
+        return result + (np.asarray(sample_episode_ids),)
+    return result
 
 
 def regression_metrics(target, prediction):
