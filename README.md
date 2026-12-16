@@ -27,6 +27,7 @@ Validate M1 and M2 before treating higher layers as established.
 - M2 learned resistance encoder prototype with cross-probe prediction and contrastive contact-track learning.
 - M2 probe-trace extraction uses vector tactile-force estimates and local pad deformation; floor-calibrated lateral-contact candidates, evaluation-only MuJoCo contact labels and an exploratory calibration collector are available. Force calibration, object-relative motion and segmentation validation remain open.
 - M2.5 randomized sensorimotor pilot uses a 2D pusher, self-supervised future-sensor prediction, matched input ablations and held-out gravity, probe-direction and contact-point conditions. It is a small physics-learning baseline, not evidence of a planetary foundation model or a passed resistance gate; see docs/m25_experiment.md.
+- Law-grounded physics stimulator adds first-person force probes for Newtonian inertia, gravity, unilateral compliant contact, and Coulomb friction, with candidate-world probe ranking. It is a reduced 1D mechanics engine; see docs/physics_stimulator.md.
 - M3 simulator-independent viability scaffold: bounded energy/integrity, effort drain, nutrient-contact refill, impact damage, viability-change valence and curiosity reward combination. No task policy or M3 gate result yet.
 - Unit tests and GitHub Actions CI.
 
@@ -64,6 +65,7 @@ pytest
 - src/e_jepa/m3.py — interoceptive viability dynamics and reward utility.
 - scripts/train_m2.py — M2 resistance encoder fitting.
 - scripts/collect_m25_planetary_probes.py and scripts/benchmark_m25_physics.py — randomized sensor-only probes and M2.5 transfer/ablation benchmarks.
+- src/e_jepa/physics_stimulator.py and scripts/run_physics_stimuli.py — law-based probe dynamics and sensor-only physics stimulus collection.
 - docs/m2_experiment.md, docs/m25_experiment.md, docs/m3_experiment.md — M2/M2.5/M3 experiment protocols.
 - docs/roadmap.md — staged development plan.
 - docs/experiment_protocol.md — evaluation and reporting rules.
