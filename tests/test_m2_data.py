@@ -1,6 +1,8 @@
 import numpy as np
 
 from e_jepa.m2_data import (
+    estimate_floor_shear_threshold,
+    derive_sensor_contact_candidates,
     extract_contact_probes,
     save_probe_traces,
     load_probe_traces,
@@ -63,3 +65,33 @@ def test_extract_and_roundtrip_training_probes(tmp_path):
     assert len(loaded) == 4
     assert all(item.evaluation_object_id is None for item in loaded)
     np.testing.assert_array_equal(loaded[0].action, traces[0].action)
+
+
+
+def test_floor_calibration_and_lateral_contact_candidates():
+    rng = np.random.default_rng(91)
+    floor_deflection = rng.normal(scale=0.0002, size=(256, 4, 3))
+    threshold = estimate_floor_shear_threshold(
+        floor_deflection, quantile=0.995, safety_factor=1.5
+    )
+    touch = np.full((3, 4), 1.0)
+    deflection = np.zeros((3, 4, 3))
+    deflection[1, 2, 0] = threshold * 2.0
+    deflection[2, 1, 1] = threshold * 3.0
+    candidates = derive_sensor_contact_candidates(
+        touch, deflection, shear_threshold=threshold, min_touch_force=0.5
+    )
+    assert not candidates[0].any()
+    assert candidates[1, 2]
+    assert candidates[2, 1]
+    assert candidates.sum() == 2
+
+
+def test_contact_candidates_require_touch_and_lateral_deflection():
+    touch = np.array([[0.0, 1.0]])
+    deflection = np.zeros((1, 2, 3))
+    deflection[0, :, 0] = 0.01
+    candidates = derive_sensor_contact_candidates(
+        touch, deflection, shear_threshold=0.001, min_touch_force=0.5
+    )
+    np.testing.assert_array_equal(candidates, [[False, True]])
