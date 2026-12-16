@@ -20,14 +20,14 @@ The immediate engineering priority is M0–M2. Failure at M1 or M2 is a reason t
 
 ## Current implementation
 
-- MuJoCo M0 environment: four two-joint legs, foot touch sensors, torso IMU, floor, walls and randomized movable objects.
+- MuJoCo M0 environment: four two-joint legs, scalar touch sensors plus compliant three-axis tactile pads, torso IMU, floor, walls and randomized movable objects.
 - Seeded reset/step interface with policy observations separated from hidden evaluation state.
 - Aligned sensorimotor episode recorder.
 - Linear free-space dynamics baseline.
 - M1 contact-free collector, seed-separated validation, and per-dimension metrics against persistence.
 - Prediction-residual contact detector.
 - M2 learned resistance encoder prototype with cross-probe prediction and contrastive contact-track learning.
-- M2 probe-trace extraction, contact/re-identification/invariance evaluation utilities; Stage 2 gate remains unvalidated.
+- M2 probe-trace extraction now uses vector tactile-force estimates and local pad deformation; force calibration, object-relative motion and contact segmentation remain unvalidated.
 - Unit tests and GitHub Actions CI.
 
 ## Quick start
