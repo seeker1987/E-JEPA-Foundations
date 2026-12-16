@@ -115,7 +115,7 @@ def extract_contact_probes(
                 traces.append(ProbeTrace(
                     action=action[left:right].copy(),
                     force=force[left:right, pad, :].copy(),
-                    motion=motion[left:right].copy(),
+                    motion=motion[left:right, pad, :].copy(),
                     contact_track_id=track_id,
                     probe_id=probe_id,
                     evaluation_object_id=segment_ids,
