@@ -26,6 +26,7 @@ Validate M1 and M2 before treating higher layers as established.
 - Prediction-residual contact detector.
 - M2 learned resistance encoder prototype with cross-probe prediction and contrastive contact-track learning.
 - M2 probe-trace extraction uses vector tactile-force estimates and local pad deformation; floor-calibrated lateral-contact candidates, evaluation-only MuJoCo contact labels and an exploratory calibration collector are available. Force calibration, object-relative motion and segmentation validation remain open.
+- M2.5 randomized sensorimotor pilot uses a 2D pusher, self-supervised future-sensor prediction, matched input ablations and held-out gravity, probe-direction and contact-point conditions. It is a small physics-learning baseline, not evidence of a planetary foundation model or a passed resistance gate; see docs/m25_experiment.md.
 - M3 simulator-independent viability scaffold: bounded energy/integrity, effort drain, nutrient-contact refill, impact damage, viability-change valence and curiosity reward combination. No task policy or M3 gate result yet.
 - Unit tests and GitHub Actions CI.
 
@@ -62,13 +63,14 @@ pytest
 - src/e_jepa/m2.py and m2_data.py — cross-probe resistance learning and data protocol.
 - src/e_jepa/m3.py — interoceptive viability dynamics and reward utility.
 - scripts/train_m2.py — M2 resistance encoder fitting.
-- docs/m2_experiment.md, docs/m3_experiment.md — M2/M3 experiment protocols.
+- scripts/collect_m25_planetary_probes.py and scripts/benchmark_m25_physics.py — randomized sensor-only probes and M2.5 transfer/ablation benchmarks.
+- docs/m2_experiment.md, docs/m25_experiment.md, docs/m3_experiment.md — M2/M2.5/M3 experiment protocols.
 - docs/roadmap.md — staged development plan.
 - docs/experiment_protocol.md — evaluation and reporting rules.
 
 ## Status
 
-Early research prototype. M0 runtime tests pass. M1/M2 and M3 must be judged by their stated held-out scientific gates, not by unit tests alone. The full architecture remains proposed; performance and novelty claims require controlled experiments.
+Early research prototype. M1/M2, M2.5 and M3 must be judged by their stated held-out scientific gates, not by unit tests alone. The planetary contexts in M2.5 are a limited simulation stress test; the full architecture remains proposed, and no result here establishes operation on another planet.
 
 ## First executable neural model (v0.1)
 
