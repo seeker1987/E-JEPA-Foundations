@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Planetary Robotics Benchmark Manifest 0.1",
+  "type": "object",
+  "required": ["manifest_version", "kind", "id", "name", "units", "world_manifest", "robot_manifests", "tasks", "seeds", "splits", "metrics"],
+  "properties": {
+    "manifest_version": {"const": "0.1"},
+    "kind": {"const": "benchmark"},
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+    "name": {"type": "string", "minLength": 1},
+    "description": {"type": "string"},
+    "units": {"const": "SI"},
+    "world_manifest": {"type": "string", "minLength": 1},
+    "robot_manifests": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "tasks": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/task"}},
+    "seeds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "integer", "minimum": 0}},
+    "splits": {
+      "type": "object",
+      "required": ["holdout_axes"],
+      "properties": {"holdout_axes": {"type": "array", "minItems": 1, "items": {"enum": ["world", "gravity", "terrain", "material", "robot_morphology", "action_seed"]}}, "train_worlds": {"type": "array", "items": {"type": "string"}}, "test_worlds": {"type": "array", "items": {"type": "string"}}},
+      "additionalProperties": false
+    },
+    "metrics": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/metric"}},
+    "status": {"enum": ["draft", "prototype", "supported"]}
+  },
+  "$defs": {
+    "task": {"type": "object", "required": ["id", "status", "objective"], "properties": {"id": {"type": "string"}, "status": {"enum": ["planned", "implemented"]}, "objective": {"type": "string"}, "limits": {"type": "object"}}, "additionalProperties": false},
+    "metric": {"type": "object", "required": ["id", "unit", "direction"], "properties": {"id": {"type": "string"}, "unit": {"type": "string"}, "direction": {"enum": ["minimize", "maximize", "target"]}, "threshold": {"type": ["number", "null"]}}, "additionalProperties": false}
+  },
+  "additionalProperties": false
+}
