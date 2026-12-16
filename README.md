@@ -29,6 +29,7 @@ Validate M1 and M2 before treating higher layers as established.
 - M2.5 randomized sensorimotor pilot uses a 2D pusher, self-supervised future-sensor prediction, matched input ablations and held-out gravity, probe-direction and contact-point conditions. It is a small physics-learning baseline, not evidence of a planetary foundation model or a passed resistance gate; see docs/m25_experiment.md.
 - Law-grounded physics stimulator adds first-person force probes for Newtonian inertia, gravity, unilateral compliant contact, and Coulomb friction, with candidate-world probe ranking. It is a reduced 1D mechanics engine; see docs/physics_stimulator.md.
 - Configurable 3D embodiment runner loads arbitrary MJCF robot morphology, named actuators and numeric sensors, camera streams, 3D gravity/drag fields, and custom body force/torque fields. It is a classical rigid-body/contact simulator, not a complete multiphysics solver; see docs/embodied_3d.md.
+- ExoStudio Mac desktop MVP: portable workspaces, Earth/Mars/Moon/Europa/Titan/Super-Earth gravity presets, arbitrary MJCF robot hierarchy, 3D physics preview, named action/sensor tables, run recording, CAD/DWG reference import adapters, and Apple-silicon app packaging. Presets change gravity and illustrative friction; atmospheres, geology, terrain generation, and benchmark scoring are not implemented. See [the Mac desktop guide](docs/product/mac_desktop.md) and [product plan](docs/product/platform_plan.md).
 - M3 simulator-independent viability scaffold: bounded energy/integrity, effort drain, nutrient-contact refill, impact damage, viability-change valence and curiosity reward combination. No task policy or M3 gate result yet.
 - Unit tests and GitHub Actions CI.
 
@@ -44,6 +45,24 @@ python examples/m0_smoke.py
 python scripts/run_m1.py --output-dir runs/m1
 pytest
 ```
+
+Validate the starter world, robot, or benchmark manifest without installing
+simulation or rendering tools:
+
+```bash
+e-jepa-platform validate examples/platform/worlds/mars_crater_demo.json
+e-jepa-platform validate examples/platform/robots/hexapod_scout.json
+e-jepa-platform validate examples/platform/benchmarks/mars_mobility_draft.json
+```
+
+Launch ExoStudio from source with `pip install -e ".[desktop]"`
+then `exostudio` (or the legacy `planetary-foundry` command). Build an Apple-silicon app on macOS with
+`scripts/build_macos_app.sh`; details and DWG/STEP adapter requirements are in
+the [Mac desktop guide](docs/product/mac_desktop.md).
+
+The platform CLI is included when the package is installed with `pip install -e .`.
+For a source checkout without installation, run
+`PYTHONPATH=src python -m e_jepa.platform validate <manifest.json>`.
 
 ## Research constraints
 
@@ -69,6 +88,8 @@ pytest
 - src/e_jepa/physics_stimulator.py and scripts/run_physics_stimuli.py — law-based probe dynamics and sensor-only physics stimulus collection.
 - src/e_jepa/embodied_3d.py and scripts/run_embodied_3d.py — named action/sensor interface for configurable 3D robots.
 - examples/hexapod_scout.xml — six-legged robot example with IMU, joint, foot touch, force/torque, and camera sensors.
+- schemas/platform/ and examples/platform/ — initial platform schemas and Mars mobility project manifests.
+- src/e_jepa/platform/ — dependency-free manifest validator and CLI.
 - docs/physics_stimulator.md, docs/embodied_3d.md — law-grounded probe engine and configurable 3D simulator protocols.
 - docs/m2_experiment.md, docs/m25_experiment.md, docs/m3_experiment.md — M2/M2.5/M3 experiment protocols.
 - docs/roadmap.md — staged development plan.

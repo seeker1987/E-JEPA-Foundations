@@ -76,13 +76,17 @@ class Embodied3D:
         mjcf_xml: str | None = None,
         fields: WorldFields = WorldFields(),
         vector_fields: tuple[VectorField, ...] = (),
+        assets: Mapping[str, bytes] | None = None,
     ):
         if (mjcf_path is None) == (mjcf_xml is None):
             raise ValueError("provide exactly one of mjcf_path or mjcf_xml")
         if mjcf_path is not None:
             self.model = mujoco.MjModel.from_xml_path(str(Path(mjcf_path).expanduser()))
         else:
-            self.model = mujoco.MjModel.from_xml_string(mjcf_xml)
+            if assets:
+                self.model = mujoco.MjModel.from_xml_string(mjcf_xml, assets=dict(assets))
+            else:
+                self.model = mujoco.MjModel.from_xml_string(mjcf_xml)
         self.data = mujoco.MjData(self.model)
         self.fields = fields
         self.vector_fields = tuple(vector_fields)

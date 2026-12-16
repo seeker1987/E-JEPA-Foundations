@@ -1,0 +1,49 @@
+{
+  "manifest_version": "0.1",
+  "kind": "robot",
+  "id": "hexapod_scout",
+  "name": "Hexapod Scout",
+  "description": "Six-legged 3D embodiment example with motor, IMU, joint, foot contact, and wrench channels.",
+  "status": "prototype",
+  "units": "SI",
+  "source": {
+    "simulation_format": "mjcf",
+    "simulation_model": "../../hexapod_scout.xml",
+    "model_version": "repo-example-0.1"
+  },
+  "cad": {
+    "status": "not_available",
+    "source_files": [],
+    "assembly_file": null,
+    "geometry_units": "m",
+    "collision_mesh_policy": "MJCF primitives; CAD compiler is planned"
+  },
+  "actuators": [
+    {"id": "front_left_hip_motor", "joint": "front_left_hip_yaw", "control_mode": "effort", "control_min": -2.0, "control_max": 2.0, "max_effort_N_or_Nm": 2.0, "rate_hz": 500.0},
+    {"id": "front_left_knee_motor", "joint": "front_left_knee_pitch", "control_mode": "effort", "control_min": -2.0, "control_max": 2.0, "max_effort_N_or_Nm": 2.0, "rate_hz": 500.0},
+    {"id": "middle_left_hip_motor", "joint": "middle_left_hip_yaw", "control_mode": "effort", "control_min": -2.0, "control_max": 2.0, "max_effort_N_or_Nm": 2.0, "rate_hz": 500.0},
+    {"id": "middle_left_knee_motor", "joint": "middle_left_knee_pitch", "control_mode": "effort", "control_min": -2.0, "control_max": 2.0, "max_effort_N_or_Nm": 2.0, "rate_hz": 500.0},
+    {"id": "rear_left_hip_motor", "joint": "rear_left_hip_yaw", "control_mode": "effort", "control_min": -2.0, "control_max": 2.0, "max_effort_N_or_Nm": 2.0, "rate_hz": 500.0},
+    {"id": "rear_left_knee_motor", "joint": "rear_left_knee_pitch", "control_mode": "effort", "control_min": -2.0, "control_max": 2.0, "max_effort_N_or_Nm": 2.0, "rate_hz": 500.0},
+    {"id": "front_right_hip_motor", "joint": "front_right_hip_yaw", "control_mode": "effort", "control_min": -2.0, "control_max": 2.0, "max_effort_N_or_Nm": 2.0, "rate_hz": 500.0},
+    {"id": "front_right_knee_motor", "joint": "front_right_knee_pitch", "control_mode": "effort", "control_min": -2.0, "control_max": 2.0, "max_effort_N_or_Nm": 2.0, "rate_hz": 500.0},
+    {"id": "middle_right_hip_motor", "joint": "middle_right_hip_yaw", "control_mode": "effort", "control_min": -2.0, "control_max": 2.0, "max_effort_N_or_Nm": 2.0, "rate_hz": 500.0},
+    {"id": "middle_right_knee_motor", "joint": "middle_right_knee_pitch", "control_mode": "effort", "control_min": -2.0, "control_max": 2.0, "max_effort_N_or_Nm": 2.0, "rate_hz": 500.0},
+    {"id": "rear_right_hip_motor", "joint": "rear_right_hip_yaw", "control_mode": "effort", "control_min": -2.0, "control_max": 2.0, "max_effort_N_or_Nm": 2.0, "rate_hz": 500.0},
+    {"id": "rear_right_knee_motor", "joint": "rear_right_knee_pitch", "control_mode": "effort", "control_min": -2.0, "control_max": 2.0, "max_effort_N_or_Nm": 2.0, "rate_hz": 500.0}
+  ],
+  "sensors": [
+    {"id": "base_imu", "type": "imu", "mount_frame": "body_imu", "rate_hz": 500.0, "channels": ["base_accelerometer", "base_gyroscope"], "noise_profile": null, "calibration_profile": null},
+    {"id": "front_left_joint_state", "type": "joint_state", "mount_frame": "torso", "rate_hz": 500.0, "channels": ["front_left_hip_position", "front_left_hip_velocity", "front_left_knee_position", "front_left_knee_velocity"], "noise_profile": null, "calibration_profile": null},
+    {"id": "front_left_foot_wrench", "type": "force_torque", "mount_frame": "front_left_ft_site", "rate_hz": 500.0, "channels": ["front_left_touch", "front_left_force", "front_left_torque"], "noise_profile": null, "calibration_profile": null},
+    {"id": "middle_left_foot_wrench", "type": "force_torque", "mount_frame": "middle_left_ft_site", "rate_hz": 500.0, "channels": ["middle_left_touch", "middle_left_force", "middle_left_torque"], "noise_profile": null, "calibration_profile": null},
+    {"id": "rear_left_foot_wrench", "type": "force_torque", "mount_frame": "rear_left_ft_site", "rate_hz": 500.0, "channels": ["rear_left_touch", "rear_left_force", "rear_left_torque"], "noise_profile": null, "calibration_profile": null},
+    {"id": "front_right_foot_wrench", "type": "force_torque", "mount_frame": "front_right_ft_site", "rate_hz": 500.0, "channels": ["front_right_touch", "front_right_force", "front_right_torque"], "noise_profile": null, "calibration_profile": null},
+    {"id": "middle_right_foot_wrench", "type": "force_torque", "mount_frame": "middle_right_ft_site", "rate_hz": 500.0, "channels": ["middle_right_touch", "middle_right_force", "middle_right_torque"], "noise_profile": null, "calibration_profile": null},
+    {"id": "rear_right_foot_wrench", "type": "force_torque", "mount_frame": "rear_right_ft_site", "rate_hz": 500.0, "channels": ["rear_right_touch", "rear_right_force", "rear_right_torque"], "noise_profile": null, "calibration_profile": null}
+  ],
+  "rendering": {
+    "camera": "top_camera",
+    "visual_source": "simulation_model"
+  }
+}

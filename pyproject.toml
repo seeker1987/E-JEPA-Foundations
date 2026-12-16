@@ -10,8 +10,18 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.24", "mujoco>=3.1,<4"]
 
+[project.scripts]
+e-jepa-platform = "e_jepa.platform.__main__:main"
+exostudio = "e_jepa.desktop.app:main"
+planetary-foundry = "e_jepa.desktop.app:main"  # legacy command alias
+
 [project.optional-dependencies]
+desktop = ["PySide6-Essentials>=6.8,<7", "ezdxf>=1.4,<2"]
+macos-build = ["numpy==2.5.5", "mujoco==3.17.0", "PySide6-Essentials==6.12.1", "ezdxf==1.4.5", "pyinstaller==6.22.3"]
 dev = ["pytest>=7.4"]
+
+[tool.setuptools.package-data]
+e_jepa = ["assets/*.xml"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
