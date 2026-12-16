@@ -26,3 +26,18 @@ def test_same_seed_reproduces_episode_exactly():
     for key in e1:
         np.testing.assert_array_equal(e1[key],e2[key])
     assert r1 == r2
+
+def test_sweep_matches_nuisance_seeds_across_conditions(tmp_path):
+    _,_,reports=mod.collect_sweep(
+        tmp_path,2,base_seed=12000,
+        masses=(0.5,1.0),frictions=(0.2,1.4),stiffnesses=(1000.0,)
+    )
+    by_condition={}
+    for row in reports:
+        by_condition.setdefault(row["condition_id"],[]).append(row)
+    assert len(by_condition)==4
+    for local_index in range(2):
+        rows=[by_condition[cid][local_index] for cid in sorted(by_condition)]
+        assert len({row["seed"] for row in rows})==1
+        assert len({row["initial_y_m"] for row in rows})==1
+        assert len({row["push_amplitude"] for row in rows})==1
