@@ -13,6 +13,10 @@ from .m2 import (
     evaluate_contact_detection,
 )
 from .m2_data import extract_contact_probes, save_probe_traces, load_probe_traces
+from .m3 import (
+    InteroceptiveState, ViabilityConfig, update_interoception,
+    viability_score, viability_valence, combine_intrinsic_reward,
+)
 
 __all__ = [
     "LinearFreeSpaceModel",
@@ -36,4 +40,10 @@ __all__ = [
     "extract_contact_probes",
     "save_probe_traces",
     "load_probe_traces",
+    "InteroceptiveState",
+    "ViabilityConfig",
+    "update_interoception",
+    "viability_score",
+    "viability_valence",
+    "combine_intrinsic_reward",
 ]
