@@ -270,6 +270,7 @@ class RSMEnvironment:
         sensor = ET.SubElement(root, "sensor")
         ET.SubElement(sensor, "accelerometer", {"name": "imu_accel", "site": "imu_site"})
         ET.SubElement(sensor, "gyro", {"name": "imu_gyro", "site": "imu_site"})
+        ET.SubElement(sensor, "touch", {"name": "touch_torso", "site": "torso_touch_site"})
         for leg in LEG_NAMES:
             ET.SubElement(sensor, "touch", {"name": f"touch_{leg}", "site": f"pad_{leg}"})
         return ET.tostring(root, encoding="unicode")
@@ -355,7 +356,8 @@ class RSMEnvironment:
             "proprioception": np.concatenate([qpos, qvel]).astype(np.float32),
             "imu_acceleration": sensors[self._sensor_slices["imu_accel"]].astype(np.float32).copy(),
             "imu_angular_velocity": sensors[self._sensor_slices["imu_gyro"]].astype(np.float32).copy(),
-            "touch_force": touch,\n            "sensor_time": np.asarray([self.data.time], dtype=np.float64),
+            "touch_force": touch,
+            "sensor_time": np.asarray([self.data.time], dtype=np.float64),
             "tactile_pad_deflection": pad_deflection,
             "tactile_pad_deflection_velocity": pad_deflection_velocity,
             "tactile_pad_force_estimate": pad_force_estimate,
