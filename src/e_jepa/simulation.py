@@ -29,6 +29,12 @@ JOINT_NAMES = tuple(
     for name in (f"hip_{leg}", f"knee_{leg}")
 )
 TOUCH_NAMES = tuple(f"touch_{leg}" for leg in LEG_NAMES)
+PAD_AXES = ("x", "y", "z")
+TACTILE_JOINT_NAMES = tuple(
+    f"pad_{axis}_{leg}" for leg in LEG_NAMES for axis in PAD_AXES
+)
+TACTILE_PAD_STIFFNESS = 250.0
+TACTILE_PAD_DAMPING = 2.0
 ACTION_SIZE = len(JOINT_NAMES)
 
 
@@ -85,6 +91,8 @@ class RSMEnvironment:
         self.object_parameters: list[ObjectParameters] = []
         self._joint_qpos_addresses: list[int] = []
         self._joint_qvel_addresses: list[int] = []
+        self._pad_qpos_addresses: list[int] = []
+        self._pad_qvel_addresses: list[int] = []
         self._sensor_slices: dict[str, slice] = {}
         self._actuator_ids: list[int] = []
 
@@ -200,8 +208,36 @@ class RSMEnvironment:
             ET.SubElement(lower, "joint", {"name": f"knee_{leg}", "type": "hinge", "axis": "0 1 0", "range": "-1.4 1.4"})
             self._add_geom(lower, name=f"lower_geom_{leg}", type="capsule", fromto="0 0 0 0 0 -0.18", size="0.027", mass="0.12")
             foot = ET.SubElement(lower, "body", {"name": f"foot_{leg}", "pos": "0 0 -0.18"})
-            self._add_geom(foot, name=f"foot_geom_{leg}", type="sphere", size="0.045", mass="0.08", friction="1.2 0.01 0.001")
-            ET.SubElement(foot, "site", {"name": f"pad_{leg}", "type": "box", "size": "0.05 0.05 0.05"})
+            # A compliant three-axis tactile carriage. Its measured travel is
+            # an agent-side local deformation signal, not object ground truth.
+            pad_x = ET.SubElement(foot, "body", {"name": f"pad_x_{leg}"})
+            ET.SubElement(pad_x, "joint", {
+                "name": f"pad_x_{leg}", "type": "slide", "axis": "1 0 0",
+                "range": "-0.02 0.02", "limited": "true",
+                "stiffness": str(TACTILE_PAD_STIFFNESS),
+                "damping": str(TACTILE_PAD_DAMPING),
+            })
+            pad_y = ET.SubElement(pad_x, "body", {"name": f"pad_y_{leg}"})
+            ET.SubElement(pad_y, "joint", {
+                "name": f"pad_y_{leg}", "type": "slide", "axis": "0 1 0",
+                "range": "-0.02 0.02", "limited": "true",
+                "stiffness": str(TACTILE_PAD_STIFFNESS),
+                "damping": str(TACTILE_PAD_DAMPING),
+            })
+            pad_z = ET.SubElement(pad_y, "body", {"name": f"pad_z_{leg}"})
+            ET.SubElement(pad_z, "joint", {
+                "name": f"pad_z_{leg}", "type": "slide", "axis": "0 0 1",
+                "range": "-0.02 0.02", "limited": "true",
+                "stiffness": str(TACTILE_PAD_STIFFNESS),
+                "damping": str(TACTILE_PAD_DAMPING),
+            })
+            self._add_geom(
+                pad_z, name=f"foot_geom_{leg}", type="sphere",
+                size="0.045", mass="0.08", friction="1.2 0.01 0.001"
+            )
+            ET.SubElement(pad_z, "site", {
+                "name": f"pad_{leg}", "type": "box", "size": "0.05 0.05 0.05"
+            })
 
         # Movable objects are placed around the agent, with enough clearance at reset.
         positions = (
@@ -251,6 +287,12 @@ class RSMEnvironment:
             jid = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_JOINT, name)
             self._joint_qpos_addresses.append(int(self.model.jnt_qposadr[jid]))
             self._joint_qvel_addresses.append(int(self.model.jnt_dofadr[jid]))
+        self._pad_qpos_addresses = []
+        self._pad_qvel_addresses = []
+        for name in TACTILE_JOINT_NAMES:
+            jid = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_JOINT, name)
+            self._pad_qpos_addresses.append(int(self.model.jnt_qposadr[jid]))
+            self._pad_qvel_addresses.append(int(self.model.jnt_dofadr[jid]))
         self._sensor_slices = {}
         for name in ("imu_accel", "imu_gyro", *TOUCH_NAMES):
             sid = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_SENSOR, name)
@@ -300,11 +342,21 @@ class RSMEnvironment:
         touch = np.asarray(
             [sensors[self._sensor_slices[name]].copy() for name in TOUCH_NAMES], dtype=np.float32
         ).reshape(len(TOUCH_NAMES))
+        pad_deflection = np.asarray(
+            [self.data.qpos[i] for i in self._pad_qpos_addresses],
+            dtype=np.float32,
+        ).reshape(len(LEG_NAMES), len(PAD_AXES))
+        pad_deflection_velocity = np.asarray(
+            [self.data.qvel[i] for i in self._pad_qvel_addresses],
+            dtype=np.float32,
+        ).reshape(len(LEG_NAMES), len(PAD_AXES))
         return {
             "proprioception": np.concatenate([qpos, qvel]).astype(np.float32),
             "imu_acceleration": sensors[self._sensor_slices["imu_accel"]].astype(np.float32).copy(),
             "imu_angular_velocity": sensors[self._sensor_slices["imu_gyro"]].astype(np.float32).copy(),
             "touch_force": touch,
+            "tactile_pad_deflection": pad_deflection,
+            "tactile_pad_deflection_velocity": pad_deflection_velocity,
             "efference_copy": self.last_action.astype(np.float32).copy(),
         }
 
