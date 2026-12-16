@@ -395,6 +395,39 @@ class RSMEnvironment:
             )
         return {"time": float(self.data.time), "objects": object_states}
 
+    def get_evaluation_object_contact_mask(self) -> np.ndarray:
+        """Return per-pad object-contact labels for evaluation only.
+
+        The labels are computed from MuJoCo's internal contact table and must
+        never be used as policy observations, training masks or pair labels.
+        Floor and wall contacts are excluded.
+        """
+        if self.data is None or self.model is None:
+            raise RuntimeError("call reset() before requesting evaluation contacts")
+        pad_geom_ids = [
+            mujoco.mj_name2id(
+                self.model, mujoco.mjtObj.mjOBJ_GEOM, f"foot_geom_{leg}"
+            )
+            for leg in LEG_NAMES
+        ]
+        object_geom_ids = {
+            mujoco.mj_name2id(
+                self.model, mujoco.mjtObj.mjOBJ_GEOM,
+                f"object_geom_{obj.object_id}",
+            )
+            for obj in self.object_parameters
+        }
+        labels = np.zeros(len(LEG_NAMES), dtype=bool)
+        for index in range(self.data.ncon):
+            contact = self.data.contact[index]
+            pair = {int(contact.geom1), int(contact.geom2)}
+            if not pair.intersection(object_geom_ids):
+                continue
+            for pad_index, pad_geom_id in enumerate(pad_geom_ids):
+                if pad_geom_id in pair:
+                    labels[pad_index] = True
+        return labels
+
     def close(self) -> None:
         self.model = None
         self.data = None
