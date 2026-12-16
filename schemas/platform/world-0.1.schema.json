@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Planetary Robotics World Manifest 0.1",
+  "type": "object",
+  "required": ["manifest_version", "kind", "id", "name", "units", "frame", "fields", "terrain", "materials", "physics", "rendering"],
+  "properties": {
+    "manifest_version": {"const": "0.1"},
+    "kind": {"const": "world"},
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+    "name": {"type": "string", "minLength": 1},
+    "description": {"type": "string"},
+    "status": {"enum": ["design", "prototype", "supported"]},
+    "units": {"const": "SI"},
+    "frame": {
+      "type": "object",
+      "required": ["handedness", "up_axis"],
+      "properties": {
+        "handedness": {"const": "right"},
+        "up_axis": {"const": "Z"}
+      },
+      "additionalProperties": false
+    },
+    "fields": {
+      "type": "object",
+      "required": ["gravity_m_s2"],
+      "properties": {
+        "gravity_m_s2": {"$ref": "#/$defs/vector3"},
+        "gravity_gradient_s2": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"$ref": "#/$defs/vector3"}},
+        "atmosphere": {"type": "object", "properties": {"model": {"type": "string"}, "pressure_pa": {"type": "number", "minimum": 0}, "temperature_k": {"type": "number", "exclusiveMinimum": 0}, "flow_velocity_m_s": {"$ref": "#/$defs/vector3"}}, "additionalProperties": true},
+        "thermal": {"type": "object", "properties": {"temperature_k": {"type": "number", "exclusiveMinimum": 0}, "model": {"type": "string"}}, "additionalProperties": true}
+      },
+      "additionalProperties": true
+    },
+    "terrain": {
+      "type": "object",
+      "required": ["collision"],
+      "properties": {
+        "visual_asset": {"type": ["string", "null"]},
+        "collision": {
+          "type": "object",
+          "required": ["kind", "material_id"],
+          "properties": {
+            "kind": {"enum": ["plane", "heightfield", "mesh", "rocks", "granular_patch", "terramechanics"]},
+            "asset": {"type": ["string", "null"]},
+            "material_id": {"type": "string"},
+            "generator": {"type": "string"},
+            "parameters": {"type": "object"}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "materials": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/material"}},
+    "physics": {
+      "type": "object",
+      "required": ["timestep_s", "backend_profiles"],
+      "properties": {
+        "timestep_s": {"type": "number", "exclusiveMinimum": 0},
+        "backend_profiles": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/backend"}}
+      },
+      "additionalProperties": false
+    },
+    "rendering": {
+      "type": "object",
+      "required": ["backend"],
+      "properties": {
+        "backend": {"enum": ["blender", "mujoco", "native", "none"]},
+        "camera": {"type": ["string", "null"]},
+        "style": {"type": ["string", "null"]}
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "vector3": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}},
+    "material": {
+      "type": "object",
+      "required": ["id", "model", "friction_static", "friction_kinetic"],
+      "properties": {
+        "id": {"type": "string"},
+        "model": {"type": "string"},
+        "friction_static": {"type": "number", "minimum": 0},
+        "friction_kinetic": {"type": "number", "minimum": 0},
+        "cohesion_pa": {"type": "number", "minimum": 0},
+        "bulk_density_kg_m3": {"type": "number", "exclusiveMinimum": 0},
+        "grain_size_m": {"type": "number", "exclusiveMinimum": 0},
+        "parameters": {"type": "object"}
+      },
+      "additionalProperties": false
+    },
+    "backend": {
+      "type": "object",
+      "required": ["id", "engine", "availability"],
+      "properties": {
+        "id": {"type": "string"},
+        "engine": {"enum": ["mujoco", "project_chrono", "isaac_sim", "custom"]},
+        "availability": {"enum": ["implemented", "prototype", "planned"]},
+        "contact_model": {"type": "string"},
+        "solver_profile": {"type": "string"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
