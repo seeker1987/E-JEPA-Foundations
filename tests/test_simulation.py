@@ -55,6 +55,10 @@ def test_episode_truncates_at_limit():
     _, _, terminated, truncated, _ = env.step(np.zeros(ACTION_SIZE))
     assert not terminated
     assert truncated
+    evaluation_mask = env.get_evaluation_object_contact_mask()
+    assert evaluation_mask.shape == (4,)
+    assert evaluation_mask.dtype == np.bool_
+    assert not evaluation_mask.any(), "floor support must not count as object contact"
     env.close()
 
 
