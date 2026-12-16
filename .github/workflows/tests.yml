@@ -25,3 +25,6 @@ jobs:
         run: pytest
       - name: Run short M1 experiment
         run: python scripts/run_m1.py --output-dir runs/m1-ci --steps-per-episode 120
+
+      - name: Run E-JEPA v0.1 neural model smoke experiment
+        run: python scripts/train_v01.py --output-dir runs/v0.1-ci --steps-per-episode 120 --epochs 40 --hidden-dim 32
