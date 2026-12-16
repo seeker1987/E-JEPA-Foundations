@@ -28,7 +28,7 @@ JOINT_NAMES = tuple(
     for leg in LEG_NAMES
     for name in (f"hip_{leg}", f"knee_{leg}")
 )
-TOUCH_NAMES = tuple(f"touch_{leg}" for leg in LEG_NAMES)
+TOUCH_NAMES = ("touch_torso", *(f"touch_{leg}" for leg in LEG_NAMES))
 PAD_AXES = ("x", "y", "z")
 TACTILE_JOINT_NAMES = tuple(
     f"pad_{axis}_{leg}" for leg in LEG_NAMES for axis in PAD_AXES
@@ -193,6 +193,12 @@ class RSMEnvironment:
         ET.SubElement(torso, "freejoint", {"name": "root"})
         self._add_geom(torso, name="torso_geom", type="ellipsoid", size="0.20 0.15 0.09", mass="1.4", rgba="0.25 0.28 0.31 1")
         ET.SubElement(torso, "site", {"name": "imu_site", "pos": "0 0 0", "size": "0.01"})
+        # A broad torso site provides the second, independently addressable
+        # tactile perspective for controlled self-touch experiments.
+        ET.SubElement(torso, "site", {
+            "name": "torso_touch_site", "type": "box",
+            "pos": "0 0 0", "size": "0.19 0.14 0.085"
+        })
 
         leg_positions = {
             "front_left": (0.13, 0.11),
@@ -264,6 +270,7 @@ class RSMEnvironment:
         sensor = ET.SubElement(root, "sensor")
         ET.SubElement(sensor, "accelerometer", {"name": "imu_accel", "site": "imu_site"})
         ET.SubElement(sensor, "gyro", {"name": "imu_gyro", "site": "imu_site"})
+        ET.SubElement(sensor, "touch", {"name": "touch_torso", "site": "torso_touch_site"})
         for leg in LEG_NAMES:
             ET.SubElement(sensor, "touch", {"name": f"touch_{leg}", "site": f"pad_{leg}"})
         return ET.tostring(root, encoding="unicode")
@@ -350,6 +357,7 @@ class RSMEnvironment:
             "imu_acceleration": sensors[self._sensor_slices["imu_accel"]].astype(np.float32).copy(),
             "imu_angular_velocity": sensors[self._sensor_slices["imu_gyro"]].astype(np.float32).copy(),
             "touch_force": touch,
+            "sensor_time": np.asarray([self.data.time], dtype=np.float64),
             "tactile_pad_deflection": pad_deflection,
             "tactile_pad_deflection_velocity": pad_deflection_velocity,
             "tactile_pad_force_estimate": pad_force_estimate,

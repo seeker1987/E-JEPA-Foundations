@@ -17,7 +17,8 @@ def test_reset_and_step_have_expected_sensor_streams():
     assert obs["proprioception"].shape == (2 * ACTION_SIZE,)
     assert obs["imu_acceleration"].shape == (3,)
     assert obs["imu_angular_velocity"].shape == (3,)
-    assert obs["touch_force"].shape == (4,)
+    assert obs["touch_force"].shape == (5,)
+    assert obs["sensor_time"].shape == (1,)
     assert obs["tactile_pad_deflection"].shape == (4, 3)
     assert obs["tactile_pad_deflection_velocity"].shape == (4, 3)
     assert obs["tactile_pad_force_estimate"].shape == (4, 3)
@@ -98,4 +99,21 @@ def test_seeded_episode_runs_with_finite_sensor_streams():
     assert env.steps == 100
     assert max_pad_force > 0.0, "foot touch sensors should register floor contact"
     assert np.abs(obs["tactile_pad_deflection"]).max() > 0.0
+    env.close()
+
+
+
+def test_sensor_time_is_monotonic_and_touch_channels_are_separately_addressable():
+    env = RSMEnvironment(object_count=0, frame_skip=3)
+    obs, _ = env.reset(seed=91)
+    initial_time = float(obs["sensor_time"][0])
+    assert obs["touch_force"].shape == (5,)
+    previous_time = initial_time
+    for _ in range(5):
+        obs, *_ = env.step(np.zeros(ACTION_SIZE))
+        current_time = float(obs["sensor_time"][0])
+        assert current_time > previous_time
+        previous_time = current_time
+    expected_elapsed = 5 * 3 * env.timestep
+    np.testing.assert_allclose(previous_time - initial_time, expected_elapsed, rtol=1e-6)
     env.close()
