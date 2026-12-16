@@ -60,6 +60,7 @@ def collect(seed: int = 2028, cycles: int = 3, mass: float = 1.0,
     object_joint = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "object_free")
     object_qpos = int(model.jnt_qposadr[object_joint])
     object_body = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "object")
+    object_dof = int(model.jnt_dofadr[object_joint])
     touch_sensor = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SENSOR, "pusher_touch")
     touch_adr = int(model.sensor_adr[touch_sensor])
 
@@ -75,7 +76,7 @@ def collect(seed: int = 2028, cycles: int = 3, mass: float = 1.0,
                 pusher_state.append([data.qpos[pusher_qpos], data.qvel[pusher_dof]])
                 touch.append([data.sensordata[touch_adr]])
                 object_position.append(data.xpos[object_body].copy())
-                object_velocity.append(data.qvel[object_qpos + 3:object_qpos + 6].copy())
+                object_velocity.append(data.qvel[object_dof:object_dof + 3].copy())
 
     sensor_archive = {
         "command": np.asarray(commands, dtype=np.float32),
