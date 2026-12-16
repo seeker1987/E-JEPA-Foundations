@@ -28,3 +28,15 @@ jobs:
 
       - name: Run E-JEPA v0.1 neural model smoke experiment
         run: python scripts/train_v01.py --output-dir runs/v0.1-ci --steps-per-episode 120 --epochs 40 --hidden-dim 32
+
+      - name: Collect controlled-push pilot sweep
+        if: matrix.os == 'ubuntu-latest'
+        run: python scripts/collect_v02_sweep.py --output-dir runs/v0.2-pilot-ci --cycles 2
+
+      - name: Upload controlled-push pilot data
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: v02-controlled-push-pilot
+          path: runs/v0.2-pilot-ci/
+          if-no-files-found: error
