@@ -31,6 +31,11 @@ def test_sweep_keeps_condition_labels_out_of_sensor_inputs_and_groups_episodes()
     assert set(np.unique(evaluation["condition_id"]).tolist()) == {0, 1}
     assert len(reports) == 2
     assert all(item["steps"] > 0 for item in reports)
+    # Every physical condition must produce both a real contact signal and
+    # measurable object motion; aggregate success must not hide dead conditions.
+    assert all(item["contact_samples_above_0_01N"] > 0 for item in reports)
+    assert all(item["maximum_touch_force_N"] > 0.01 for item in reports)
+    assert all(item["object_displacement_m"] > 0.01 for item in reports)
     assert np.isfinite(np.concatenate(
         [value.reshape(n, -1) for value in sensors.values()], axis=1
     )).all()
