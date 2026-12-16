@@ -41,8 +41,8 @@ parameters are evaluation-only.
 
 Each probe contains:
 - action: motor-command history, shape (T, A);
-- force: measured contact-force history, shape (T, F);
-- motion: measured motion history, shape (T, D);
+- force: three-axis quasi-static tactile-pad reaction-force estimate, shape (T, 3);
+- motion: local tactile-skin deflection and its per-step change, shape (T, 6);
 - contact_track_id: continuity identifier for one uninterrupted contact;
 - probe_id: order of the probe within that contact track.
 
@@ -73,11 +73,19 @@ held-out object re-identification or claim that the M2 gate has passed.
 
 ## Important measurement limitation
 
-The current M0 environment has scalar foot touch sensors and joint
-proprioception. Its logger does not directly measure object displacement or
-deformation. The current extractor therefore uses change in the agent's
-proprioceptive state as an interim motion proxy. This is not equivalent to the
-object motion/deformation y(t) in the RSM design.
+M0 now includes a compliant three-axis carriage behind each foot's tactile
+pad. The policy observation exposes the carriage's x/y/z deflection and
+velocity. A quasi-static three-axis reaction-force estimate is calculated from
+the calibrated spring-damper relation (k x + c v). This estimate omits pad
+inertia and should be calibrated against known applied loads before quantitative
+material-property claims are made.
+
+The M2 extractor uses that vector force estimate and local tactile-skin
+deflection plus its per-step change. This is a better sensor-side response
+channel than body-proprioception change, but it is still **local sensor
+deformation**, not a direct measurement of whole-object displacement or
+object deformation. Object-relative motion remains an open measurement
+problem; do not describe this channel as object motion.
 
 Also, scalar foot touch includes support-surface contact. The contact mask must
 exclude ordinary floor support and isolate object interaction using
@@ -85,9 +93,13 @@ policy-visible signals. Do not construct training masks from simulator object
 IDs, object positions, mass, friction or stiffness. The current repository
 does not yet provide a validated automatic object-contact segmentation method.
 
-These limitations prevent a valid Stage 2 gate result at present. The next
-engineering work is to improve tactile/contact observability and collect real
-MuJoCo object-interaction traces. Hidden object IDs and physical parameters
+These limitations prevent a valid Stage 2 gate result at present. The new
+compliant pad channels improve local tactile observability, but have not yet
+been calibrated against known loads or validated on object interactions. The
+next engineering work is to calibrate the pads, collect floor-only and
+object-contact episodes, quantify false-positive/false-negative contact
+segmentation, and add an independent object-relative motion channel if the
+re-identification task requires it. Hidden object IDs and physical parameters
 may be attached separately for evaluation, but must not enter feature
 construction, pair labels, model fitting or training loss.
 
@@ -111,5 +123,6 @@ construction, pair labels, model fitting or training loss.
 
 - Active information-gain probe selection.
 - A validated policy that deliberately presses, drags and strikes objects.
-- Object-relative motion/deformation sensing without leaking simulator state.
+- Validated pad-force calibration and floor-support rejection.
+- Direct object-relative motion/deformation sensing without leaking simulator state.
 - A validated 10-way held-out-object re-identification result.
