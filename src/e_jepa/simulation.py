@@ -208,34 +208,22 @@ class RSMEnvironment:
             ET.SubElement(lower, "joint", {"name": f"knee_{leg}", "type": "hinge", "axis": "0 1 0", "range": "-1.4 1.4"})
             self._add_geom(lower, name=f"lower_geom_{leg}", type="capsule", fromto="0 0 0 0 0 -0.18", size="0.027", mass="0.12")
             foot = ET.SubElement(lower, "body", {"name": f"foot_{leg}", "pos": "0 0 -0.18"})
-            # A compliant three-axis tactile carriage. Its measured travel is
-            # an agent-side local deformation signal, not object ground truth.
-            pad_x = ET.SubElement(foot, "body", {"name": f"pad_x_{leg}"})
-            ET.SubElement(pad_x, "joint", {
-                "name": f"pad_x_{leg}", "type": "slide", "axis": "1 0 0",
-                "range": "-0.02 0.02", "limited": "true",
-                "stiffness": str(TACTILE_PAD_STIFFNESS),
-                "damping": str(TACTILE_PAD_DAMPING),
-            })
-            pad_y = ET.SubElement(pad_x, "body", {"name": f"pad_y_{leg}"})
-            ET.SubElement(pad_y, "joint", {
-                "name": f"pad_y_{leg}", "type": "slide", "axis": "0 1 0",
-                "range": "-0.02 0.02", "limited": "true",
-                "stiffness": str(TACTILE_PAD_STIFFNESS),
-                "damping": str(TACTILE_PAD_DAMPING),
-            })
-            pad_z = ET.SubElement(pad_y, "body", {"name": f"pad_z_{leg}"})
-            ET.SubElement(pad_z, "joint", {
-                "name": f"pad_z_{leg}", "type": "slide", "axis": "0 0 1",
-                "range": "-0.02 0.02", "limited": "true",
-                "stiffness": str(TACTILE_PAD_STIFFNESS),
-                "damping": str(TACTILE_PAD_DAMPING),
-            })
+            # Three orthogonal slide joints share one sensor body so its
+            # mass/inertia is physically defined by the tactile-pad geom.
+            pad = ET.SubElement(foot, "body", {"name": f"pad_{leg}"})
+            for axis, axis_vector in zip(PAD_AXES, ("1 0 0", "0 1 0", "0 0 1")):
+                ET.SubElement(pad, "joint", {
+                    "name": f"pad_{axis}_{leg}", "type": "slide",
+                    "axis": axis_vector, "range": "-0.02 0.02",
+                    "limited": "true",
+                    "stiffness": str(TACTILE_PAD_STIFFNESS),
+                    "damping": str(TACTILE_PAD_DAMPING),
+                })
             self._add_geom(
-                pad_z, name=f"foot_geom_{leg}", type="sphere",
+                pad, name=f"foot_geom_{leg}", type="sphere",
                 size="0.045", mass="0.08", friction="1.2 0.01 0.001"
             )
-            ET.SubElement(pad_z, "site", {
+            ET.SubElement(pad, "site", {
                 "name": f"pad_{leg}", "type": "box", "size": "0.05 0.05 0.05"
             })
 
