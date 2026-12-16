@@ -41,3 +41,9 @@ def test_sweep_matches_nuisance_seeds_across_conditions(tmp_path):
         assert len({row["seed"] for row in rows})==1
         assert len({row["initial_y_m"] for row in rows})==1
         assert len({row["push_amplitude"] for row in rows})==1
+
+def test_object_friction_changes_matched_episode_outcome():
+    _, low, _ = mod.run_episode(1.0, 0.2, 1000.0, 20.0, 4242, 0, 0)
+    _, high, _ = mod.run_episode(1.0, 0.8, 1000.0, 20.0, 4242, 1, 1)
+    difference = np.max(np.abs(low["object_position"] - high["object_position"]))
+    assert difference > 1e-6, "Object friction levels produced indistinguishable trajectories"
