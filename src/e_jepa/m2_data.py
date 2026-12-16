@@ -33,7 +33,8 @@ def extract_contact_probes(
     with np.load(episode_path, allow_pickle=False) as data:
         required = (
             "action", "observation_touch_force", "next_observation_touch_force",
-            "observation_proprioception", "next_observation_proprioception",
+            "observation_tactile_pad_deflection",
+            "next_observation_tactile_pad_deflection",
         )
         missing = [key for key in required if key not in data]
         if missing:
@@ -41,8 +42,12 @@ def extract_contact_probes(
         action = np.asarray(data["action"], dtype=np.float64)
         force_now = np.asarray(data["observation_touch_force"], dtype=np.float64)
         force_next = np.asarray(data["next_observation_touch_force"], dtype=np.float64)
-        state_now = np.asarray(data["observation_proprioception"], dtype=np.float64)
-        state_next = np.asarray(data["next_observation_proprioception"], dtype=np.float64)
+        deflection_now = np.asarray(
+            data["observation_tactile_pad_deflection"], dtype=np.float64
+        )
+        deflection_next = np.asarray(
+            data["next_observation_tactile_pad_deflection"], dtype=np.float64
+        )
 
     mask = np.asarray(contact_mask, dtype=bool)
     n = len(action)
@@ -50,10 +55,15 @@ def extract_contact_probes(
         raise ValueError("contact_mask must have shape (episode_steps, pads)")
     if force_now.shape != force_next.shape or force_now.shape != mask.shape:
         raise ValueError("touch arrays and contact_mask must have matching shapes")
-    if len(state_now) != n or len(state_next) != n:
-        raise ValueError("proprioception arrays must match episode length")
-    if any(not np.isfinite(value).all()
-           for value in (action, force_now, force_next, state_now, state_next)):
+    expected_deflection_shape = (n, mask.shape[1], 3)
+    if (deflection_now.shape != expected_deflection_shape
+            or deflection_next.shape != expected_deflection_shape):
+        raise ValueError(
+            "tactile pad deflection arrays must have shape (steps, pads, 3)"
+        )
+    if any(not np.isfinite(value).all() for value in (
+        action, force_now, force_next, deflection_now, deflection_next
+    )):
         raise ValueError("episode arrays must contain only finite values")
     if evaluation_object_ids is not None:
         eval_ids = np.asarray(evaluation_object_ids, dtype=np.int64)
@@ -63,7 +73,11 @@ def extract_contact_probes(
         eval_ids = None
 
     force = 0.5 * (force_now + force_next)
-    motion = state_next - state_now
+    # y(t): measured local tactile-skin deformation plus its per-step change.
+    # This is not a direct measurement of whole-object displacement.
+    motion = np.concatenate(
+        [deflection_next, deflection_next - deflection_now], axis=-1
+    )
     traces: list[ProbeTrace] = []
     track_id = int(track_id_offset)
 
