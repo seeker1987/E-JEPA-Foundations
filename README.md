@@ -69,3 +69,20 @@ pytest
 ## Status
 
 Early research prototype. M0 runtime tests pass. M1/M2 and M3 must be judged by their stated held-out scientific gates, not by unit tests alone. The full architecture remains proposed; performance and novelty claims require controlled experiments.
+
+## First executable neural model (v0.1)
+
+The first learned model is a compact two-hidden-layer neural forward model.
+It predicts the next proprioceptive state from current proprioception and
+motor command, trained on contact-free MuJoCo transitions. The experiment
+compares it on held-out episode seeds against both a linear dynamics model
+and a persistence baseline.
+
+```bash
+python scripts/train_v01.py --output-dir runs/v0.1 --epochs 300
+```
+
+Outputs include train/validation datasets, saved neural and linear models,
+and a JSON report. This is the first executable neural component; it is not
+yet the complete JEPA latent-prediction system. Contact-conditioned prediction
+and active resistance learning follow after this baseline is measured.
