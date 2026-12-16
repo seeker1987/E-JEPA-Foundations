@@ -59,3 +59,18 @@ jobs:
           name: v03-independent-push-pilot
           path: runs/v0.3-independent-ci/
           if-no-files-found: error
+
+      - name: Collect randomized M2.5 physics probes
+        if: matrix.os == 'ubuntu-latest'
+        run: python scripts/collect_m25_planetary_probes.py --output-dir runs/m2.5-physics-ci --episodes-per-condition 5
+      - name: Benchmark M2.5 sensor ablations and transfer
+        if: matrix.os == 'ubuntu-latest'
+        run: python scripts/benchmark_m25_physics.py --data-dir runs/m2.5-physics-ci --output runs/m2.5-physics-ci/benchmark.json
+
+      - name: Upload M2.5 probe data and benchmarks
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: m25-randomized-planetary-probes
+          path: runs/m2.5-physics-ci/
+          if-no-files-found: error
