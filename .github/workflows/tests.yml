@@ -40,3 +40,22 @@ jobs:
           name: v02-controlled-push-pilot
           path: runs/v0.2-pilot-ci/
           if-no-files-found: error
+
+      - name: Collect independent seeded v0.3 episodes
+        if: matrix.os == 'ubuntu-latest'
+        run: python scripts/collect_v03_independent_pushes.py --output-dir runs/v0.3-independent-ci --episodes-per-condition 10
+      - name: Benchmark v0.3 held-out-condition outcomes
+        if: matrix.os == 'ubuntu-latest'
+        run: python scripts/benchmark_v03_outcomes.py --data-dir runs/v0.3-independent-ci --output runs/v0.3-independent-ci/benchmark.json
+
+      - name: Benchmark v0.3 parameter-level holdouts
+        if: matrix.os == 'ubuntu-latest'
+        run: python scripts/benchmark_v03_parameter_holdout.py --data-dir runs/v0.3-independent-ci --output runs/v0.3-independent-ci/parameter_holdout.json
+
+      - name: Upload independent v0.3 pilot data and benchmarks
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: v03-independent-push-pilot
+          path: runs/v0.3-independent-ci/
+          if-no-files-found: error
