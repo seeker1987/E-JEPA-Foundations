@@ -7,13 +7,21 @@ never by randomly shuffled timesteps.
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 from itertools import product
 from pathlib import Path
 
 import numpy as np
 
-from scripts.collect_v02_controlled_pushes import collect
+# Load the sibling collector by file path so this script works both as a CLI
+# (python scripts/collect_v02_sweep.py) and when imported by pytest.
+_COLLECTOR_PATH = Path(__file__).resolve().with_name("collect_v02_controlled_pushes.py")
+_SPEC = importlib.util.spec_from_file_location("collect_v02_controlled_pushes", _COLLECTOR_PATH)
+_MODULE = importlib.util.module_from_spec(_SPEC)
+assert _SPEC is not None and _SPEC.loader is not None
+_SPEC.loader.exec_module(_MODULE)
+collect = _MODULE.collect
 
 
 def collect_sweep(
@@ -27,18 +35,11 @@ def collect_sweep(
         raise ValueError("Each parameter grid must contain at least one value")
 
     sensor_parts: dict[str, list[np.ndarray]] = {
-        "command": [],
-        "pusher_position_velocity": [],
-        "touch_force": [],
+        "command": [], "pusher_position_velocity": [], "touch_force": [],
     }
     evaluation_parts: dict[str, list[np.ndarray]] = {
-        "object_position": [],
-        "object_velocity": [],
-        "mass": [],
-        "friction": [],
-        "stiffness": [],
-        "damping": [],
-        "condition_id": [],
+        "object_position": [], "object_velocity": [], "mass": [], "friction": [],
+        "stiffness": [], "damping": [], "condition_id": [],
     }
     condition_reports = []
 
@@ -46,11 +47,8 @@ def collect_sweep(
         product(masses, frictions, stiffnesses)
     ):
         sensors, evaluation = collect(
-            cycles=cycles,
-            mass=mass,
-            friction=friction,
-            stiffness=stiffness,
-            damping=damping,
+            cycles=cycles, mass=mass, friction=friction,
+            stiffness=stiffness, damping=damping,
         )
         n = len(sensors["command"])
         for key, value in sensors.items():
@@ -58,8 +56,9 @@ def collect_sweep(
         for key in ("object_position", "object_velocity"):
             evaluation_parts[key].append(evaluation[key])
         for key in ("mass", "friction", "stiffness", "damping"):
-            evaluation_parts[key].append(np.full((n, 1), float(evaluation[key][0]),
-                                                  dtype=np.float32))
+            evaluation_parts[key].append(
+                np.full((n, 1), float(evaluation[key][0]), dtype=np.float32)
+            )
         evaluation_parts["condition_id"].append(
             np.full((n, 1), condition_id, dtype=np.int32)
         )
@@ -67,22 +66,18 @@ def collect_sweep(
             evaluation["object_position"][-1] - evaluation["object_position"][0]
         ))
         condition_reports.append({
-            "condition_id": condition_id,
-            "mass_kg": mass,
-            "friction": friction,
-            "stiffness": stiffness,
-            "damping": damping,
-            "steps": n,
+            "condition_id": condition_id, "mass_kg": mass, "friction": friction,
+            "stiffness": stiffness, "damping": damping, "steps": n,
             "contact_samples_above_0_01N": int((sensors["touch_force"] > 0.01).sum()),
             "maximum_touch_force_N": float(sensors["touch_force"].max()),
             "object_displacement_m": displacement,
         })
 
-    sensors_out = {key: np.concatenate(parts, axis=0)
-                   for key, parts in sensor_parts.items()}
-    evaluation_out = {key: np.concatenate(parts, axis=0)
-                     for key, parts in evaluation_parts.items()}
-    return sensors_out, evaluation_out, condition_reports
+    return (
+        {key: np.concatenate(parts, axis=0) for key, parts in sensor_parts.items()},
+        {key: np.concatenate(parts, axis=0) for key, parts in evaluation_parts.items()},
+        condition_reports,
+    )
 
 
 def main() -> None:
@@ -94,7 +89,6 @@ def main() -> None:
     parser.add_argument("--damping", type=float, default=20.0)
     parser.add_argument("--cycles", type=int, default=3)
     args = parser.parse_args()
-
     sensors, evaluation, conditions = collect_sweep(
         args.masses, args.frictions, args.stiffnesses, args.damping, args.cycles
     )
@@ -102,10 +96,8 @@ def main() -> None:
     np.savez_compressed(args.output_dir / "sensor_inputs.npz", **sensors)
     np.savez_compressed(args.output_dir / "evaluation_only.npz", **evaluation)
     report = {
-        "condition_count": len(conditions),
-        "total_steps": len(sensors["command"]),
-        "sensor_archive": "sensor_inputs.npz",
-        "evaluation_archive": "evaluation_only.npz",
+        "condition_count": len(conditions), "total_steps": len(sensors["command"]),
+        "sensor_archive": "sensor_inputs.npz", "evaluation_archive": "evaluation_only.npz",
         "split_warning": "Hold out complete condition_id values; never split random timesteps.",
         "conditions": conditions,
     }
