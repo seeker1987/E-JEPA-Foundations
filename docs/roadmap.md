@@ -37,7 +37,7 @@ A signature must predict responses to a *different* probe on the same object. A 
 
 **Primary gate:** held-out object re-identification across an interaction gap, with invariance to probe direction/strength and sensitivity to relevant physical differences. Report top-1 accuracy and confidence intervals. A 10-way 90% target is illustrative, not a result.
 
-**Current limitation:** the M0 compliant pad provides local sensor deformation and a quasi-static force estimate, not whole-object displacement/deformation. Force calibration and floor-support rejection are not validated; contact masks still require sensor-derived preparation. M2 code is an experimental learning core; the Stage 2 gate remains open.
+**Current limitation:** the M0 compliant pad provides local sensor deformation and a quasi-static force estimate, not whole-object displacement/deformation. A floor-only lateral-shear threshold and sensor-derived contact-candidate helper are implemented, with separate hidden MuJoCo contact labels for evaluation only. The candidate detector can miss normal-only contacts and is not validated. Pad-force calibration and Stage 2 gate remain open.
 
 ## M3 — Significance and viability
 
