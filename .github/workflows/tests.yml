@@ -48,7 +48,11 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         run: python scripts/benchmark_v03_outcomes.py --data-dir runs/v0.3-independent-ci --output runs/v0.3-independent-ci/benchmark.json
 
-      - name: Upload independent v0.3 pilot data and benchmark
+      - name: Benchmark v0.3 parameter-level holdouts
+        if: matrix.os == 'ubuntu-latest'
+        run: python scripts/benchmark_v03_parameter_holdout.py --data-dir runs/v0.3-independent-ci --output runs/v0.3-independent-ci/parameter_holdout.json
+
+      - name: Upload independent v0.3 pilot data and benchmarks
         if: matrix.os == 'ubuntu-latest'
         uses: actions/upload-artifact@v4
         with:
