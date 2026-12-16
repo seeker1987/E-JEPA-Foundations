@@ -12,8 +12,8 @@ def test_extract_and_roundtrip_training_probes(tmp_path):
     rng = np.random.default_rng(12)
     episode = tmp_path / "episode.npz"
     action = rng.normal(size=(n, 8))
-    state = rng.normal(size=(n, 16))
-    next_state = state + 0.1 * rng.normal(size=(n, 16))
+    pad_deflection = rng.normal(scale=0.002, size=(n, 4, 3))
+    next_pad_deflection = pad_deflection + 0.001 * rng.normal(size=(n, 4, 3))
     touch = np.zeros((n, 4))
     next_touch = np.zeros((n, 4))
     touch[0:32, 0] = 1.0
@@ -24,8 +24,8 @@ def test_extract_and_roundtrip_training_probes(tmp_path):
         episode, action=action,
         observation_touch_force=touch,
         next_observation_touch_force=next_touch,
-        observation_proprioception=state,
-        next_observation_proprioception=next_state,
+        observation_tactile_pad_deflection=pad_deflection,
+        next_observation_tactile_pad_deflection=next_pad_deflection,
     )
     mask = np.zeros((n, 4), dtype=bool)
     mask[:32, 0] = True
@@ -40,6 +40,14 @@ def test_extract_and_roundtrip_training_probes(tmp_path):
     assert len(traces) == 4
     assert {item.contact_track_id for item in traces} == {0, 1}
     assert [item.evaluation_object_id for item in traces] == [7, 7, 8, 8]
+    assert traces[0].motion.shape == (16, 6)
+    np.testing.assert_allclose(
+        traces[0].motion[:, :3], next_pad_deflection[:16, 0]
+    )
+    np.testing.assert_allclose(
+        traces[0].motion[:, 3:],
+        next_pad_deflection[:16, 0] - pad_deflection[:16, 0],
+    )
 
     saved = tmp_path / "probes.npz"
     save_probe_traces(saved, traces)
