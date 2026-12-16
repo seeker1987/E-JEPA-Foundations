@@ -80,3 +80,11 @@ def test_invalid_update_inputs_are_rejected(kwargs):
 def test_invalid_config_weights_are_rejected():
     with pytest.raises(ValueError):
         ViabilityConfig(energy_weight=0.0, integrity_weight=0.0)
+
+
+def test_nutrient_contact_requires_an_observable_boolean():
+    with pytest.raises(ValueError):
+        update_interoception(
+            InteroceptiveState(), effort=0.0, impact=0.0,
+            nutrient_contact=1, dt=1.0,
+        )
