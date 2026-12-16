@@ -66,6 +66,35 @@ def derive_sensor_contact_candidates(
     return (touch >= min_touch_force) & (lateral_travel > shear_threshold)
 
 
+def evaluate_contact_candidates(
+    candidates: np.ndarray,
+    evaluation_object_contact_labels: np.ndarray,
+) -> dict[str, float | int]:
+    """Evaluate sensor-derived candidates against hidden simulator labels.
+
+    The evaluation labels are a separate diagnostic input and must never be
+    passed to training-data extraction or the learner.
+    """
+    predicted = np.asarray(candidates, dtype=bool)
+    target = np.asarray(evaluation_object_contact_labels, dtype=bool)
+    if predicted.shape != target.shape or predicted.ndim != 2:
+        raise ValueError("candidate and evaluation masks must share shape (steps, pads)")
+    tp = int(np.sum(predicted & target))
+    fp = int(np.sum(predicted & ~target))
+    fn = int(np.sum(~predicted & target))
+    tn = int(np.sum(~predicted & ~target))
+    precision = tp / (tp + fp) if tp + fp else 0.0
+    recall = tp / (tp + fn) if tp + fn else 0.0
+    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+    false_positive_rate = fp / (fp + tn) if fp + tn else 0.0
+    return {
+        "true_positive": tp, "false_positive": fp,
+        "false_negative": fn, "true_negative": tn,
+        "precision": float(precision), "recall": float(recall),
+        "f1": float(f1), "false_positive_rate": float(false_positive_rate),
+    }
+
+
 def extract_contact_probes(
     episode_path: str | Path,
     contact_mask: np.ndarray,
@@ -225,5 +254,6 @@ def load_probe_traces(path: str | Path) -> list[ProbeTrace]:
 
 __all__ = [
     "estimate_floor_shear_threshold", "derive_sensor_contact_candidates",
-    "extract_contact_probes", "save_probe_traces", "load_probe_traces",
+    "evaluate_contact_candidates", "extract_contact_probes",
+    "save_probe_traces", "load_probe_traces",
 ]
