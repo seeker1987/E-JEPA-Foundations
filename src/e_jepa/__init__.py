@@ -12,7 +12,11 @@ from .m2 import (
     evaluate_property_sensitivity, evaluate_nuisance_invariance,
     evaluate_contact_detection,
 )
-from .m2_data import extract_contact_probes, save_probe_traces, load_probe_traces
+from .m2_data import (
+    estimate_floor_shear_threshold, derive_sensor_contact_candidates,
+    evaluate_contact_candidates, extract_contact_probes, save_probe_traces,
+    load_probe_traces,
+)
 from .m3 import (
     InteroceptiveState, ViabilityConfig, update_interoception,
     viability_score, viability_valence, combine_intrinsic_reward,
@@ -37,6 +41,9 @@ __all__ = [
     "evaluate_property_sensitivity",
     "evaluate_nuisance_invariance",
     "evaluate_contact_detection",
+    "estimate_floor_shear_threshold",
+    "derive_sensor_contact_candidates",
+    "evaluate_contact_candidates",
     "extract_contact_probes",
     "save_probe_traces",
     "load_probe_traces",

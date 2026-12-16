@@ -19,13 +19,13 @@ Validate M1 and M2 before treating higher layers as established.
 
 ## Current implementation
 
-- MuJoCo M0 environment: four two-joint legs, foot touch sensors, torso IMU, floor, walls and randomized movable objects.
+- MuJoCo M0 environment: four two-joint legs, scalar touch sensors plus compliant three-axis tactile pads, torso IMU, floor, walls and randomized movable objects.
 - Seeded reset/step interface with policy observations separated from hidden evaluation state.
 - Aligned sensorimotor episode recorder.
 - Linear free-space dynamics baseline and M1 contact-free collector/evaluator.
 - Prediction-residual contact detector.
 - M2 learned resistance encoder prototype with cross-probe prediction and contrastive contact-track learning.
-- M2 probe-trace extraction, contact/re-identification/invariance evaluation utilities; Stage 2 gate remains unvalidated.
+- M2 probe-trace extraction uses vector tactile-force estimates and local pad deformation; floor-calibrated lateral-contact candidates, evaluation-only MuJoCo contact labels and an exploratory calibration collector are available. Force calibration, object-relative motion and segmentation validation remain open.
 - M3 simulator-independent viability scaffold: bounded energy/integrity, effort drain, nutrient-contact refill, impact damage, viability-change valence and curiosity reward combination. No task policy or M3 gate result yet.
 - Unit tests and GitHub Actions CI.
 
