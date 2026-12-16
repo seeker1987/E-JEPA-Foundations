@@ -1,0 +1,77 @@
+{
+  "manifest_version": "0.1",
+  "kind": "world",
+  "id": "mars_crater_demo",
+  "name": "Mars crater mobility test",
+  "description": "Low-gravity world blueprint for repeatable rover mobility benchmarks.",
+  "status": "prototype",
+  "units": "SI",
+  "frame": {
+    "handedness": "right",
+    "up_axis": "Z"
+  },
+  "fields": {
+    "gravity_m_s2": [0.0, 0.0, -3.71],
+    "atmosphere": {
+      "model": "thin_co2_placeholder",
+      "pressure_pa": 600.0,
+      "temperature_k": 210.0,
+      "flow_velocity_m_s": [0.0, 0.0, 0.0]
+    },
+    "thermal": {
+      "model": "constant_temperature_placeholder",
+      "temperature_k": 210.0
+    }
+  },
+  "terrain": {
+    "visual_asset": "generated:mars_crater_preview",
+    "collision": {
+      "kind": "plane",
+      "asset": "generated:flat_collision_plane",
+      "material_id": "loose_regolith",
+      "generator": "flat_seeded_patch",
+      "parameters": {
+        "seed": 4301,
+        "scope_note": "The manifest records the target world; the current runner still needs terrain compilation."
+      }
+    }
+  },
+  "materials": [
+    {
+      "id": "loose_regolith",
+      "model": "coulomb_placeholder",
+      "friction_static": 0.85,
+      "friction_kinetic": 0.65,
+      "cohesion_pa": 300.0,
+      "bulk_density_kg_m3": 1500.0,
+      "grain_size_m": 0.004,
+      "parameters": {
+        "calibration_status": "illustrative_only"
+      }
+    }
+  ],
+  "physics": {
+    "timestep_s": 0.002,
+    "backend_profiles": [
+      {
+        "id": "mujoco_rigid_baseline",
+        "engine": "mujoco",
+        "availability": "prototype",
+        "contact_model": "rigid_contact_coulomb",
+        "solver_profile": "default"
+      },
+      {
+        "id": "chrono_dem_candidate",
+        "engine": "project_chrono",
+        "availability": "planned",
+        "contact_model": "granular_dem",
+        "solver_profile": "candidate"
+      }
+    ]
+  },
+  "rendering": {
+    "backend": "blender",
+    "camera": "terrain_follow",
+    "style": "mars_scout_preview"
+  }
+}
