@@ -81,10 +81,17 @@ def test_seeded_episode_runs_with_finite_sensor_streams():
         assert np.isfinite(info["actuator_output"]).all()
         assert all(np.isfinite(value).all() for value in obs.values())
         max_pad_force = max(max_pad_force, float(obs["touch_force"].max()))
+        np.testing.assert_allclose(
+            obs["tactile_pad_force_estimate"],
+            250.0 * obs["tactile_pad_deflection"]
+            + 2.0 * obs["tactile_pad_deflection_velocity"],
+            rtol=1e-5, atol=1e-6,
+        )
         if truncated:
             break
 
     assert truncated
     assert env.steps == 100
     assert max_pad_force > 0.0, "foot touch sensors should register floor contact"
+    assert np.abs(obs["tactile_pad_deflection"]).max() > 0.0
     env.close()
