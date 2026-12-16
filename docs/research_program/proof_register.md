@@ -16,7 +16,7 @@ No status may be set to PASS from unit tests alone.
 
 ## P0 — Sensor calibration and synchronisation
 
-**Status:** BLOCKED / NOT STARTED for reciprocal self-touch.
+**Status:** IMPLEMENTED / UNVALIDATED (initial timestamp and channel instrumentation only).\n\nThe MuJoCo observation now exposes a torso touch channel alongside four limb touch channels and a simulation timestamp. This provides independently addressable torso/limb tactile streams for subsequent experiments. It does not yet demonstrate self-contact events, calibrated tactile force, channel latency, or reciprocal event detection.
 
 **Required artifacts**
 - calibration curves for each tactile site and actuator/force channel;
