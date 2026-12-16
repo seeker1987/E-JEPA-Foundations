@@ -27,7 +27,7 @@ The immediate engineering priority is M0–M2. Failure at M1 or M2 is a reason t
 - M1 contact-free collector, seed-separated validation, and per-dimension metrics against persistence.
 - Prediction-residual contact detector.
 - M2 learned resistance encoder prototype with cross-probe prediction and contrastive contact-track learning.
-- M2 probe-trace extraction now uses vector tactile-force estimates and local pad deformation; force calibration, object-relative motion and contact segmentation remain unvalidated.
+- M2 probe-trace extraction uses vector tactile-force estimates and local pad deformation; a floor-calibrated lateral-contact candidate helper and evaluation-only MuJoCo contact labels are available. Force calibration, object-relative motion and segmentation validation remain open.
 - Unit tests and GitHub Actions CI.
 
 ## Quick start
