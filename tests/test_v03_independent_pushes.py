@@ -17,3 +17,12 @@ def test_sweep_records_independent_episodes_and_keeps_labels_out(tmp_path):
     assert "condition_id" not in s and "mass" not in s
     assert all(x["contact_samples_above_0_01N"]>0 for x in r)
     assert all(np.isfinite(v).all() for v in s.values())
+
+def test_same_seed_reproduces_episode_exactly():
+    s1,e1,r1=mod.run_episode(1.,0.8,1000.,20.,777,0,2)
+    s2,e2,r2=mod.run_episode(1.,0.8,1000.,20.,777,0,2)
+    for key in s1:
+        np.testing.assert_array_equal(s1[key],s2[key])
+    for key in e1:
+        np.testing.assert_array_equal(e1[key],e2[key])
+    assert r1 == r2
