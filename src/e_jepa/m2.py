@@ -34,9 +34,9 @@ def _summary(values: NDArray[np.float64]) -> NDArray[np.float64]:
 class ProbeTrace:
     """One bounded action probe and its measured contact response.
 
-    motion is the measured motion channel supplied by the collector. With the
-    current M0 logger it may be agent-side proprioceptive change; it is not
-    silently treated as object displacement. Evaluation metadata is excluded
+    force is the three-axis quasi-static tactile-pad reaction-force estimate.
+    motion contains local tactile-skin deflection and its per-step change; it
+    is not silently treated as whole-object displacement. Evaluation metadata is excluded
     from every feature and training function.
     """
     action: NDArray[np.float64]
