@@ -13,7 +13,7 @@ Required signals:
 
 The environment contains a flat floor under gravity, boundary walls and movable blocks, spheres and cylinders. Mass, friction, stiffness and damping are randomized per episode; shape and colour are sampled independently. Object identity and physical ground truth remain evaluation-only.
 
-**Implementation:** `src/e_jepa/simulation.py` provides a headless MuJoCo ant-style body with eight actuated joints, four scalar foot touch sensors, a torso accelerometer/gyroscope, boundary walls and randomized movable objects. `src/e_jepa/logging.py` records aligned sensorimotor streams without simulator ground truth.
+**Implementation:** `src/e_jepa/simulation.py` provides a headless MuJoCo ant-style body with eight actuated joints, four scalar touch sensors, compliant three-axis tactile carriages, pad deflection/velocity and a quasi-static vector force estimate, a torso accelerometer/gyroscope, boundary walls and randomized movable objects. The pad-force estimate omits pad inertia and requires calibration. `src/e_jepa/logging.py` records aligned sensorimotor streams without simulator ground truth.
 
 **Exit condition:** deterministic reset/step interface, logged sensor streams, domain randomisation and an automated smoke test. MuJoCo compilation and runtime CI must pass before M0 is marked complete.
 
@@ -37,7 +37,7 @@ A signature must predict responses to a *different* probe on the same object. A 
 
 **Primary gate:** held-out object re-identification across an interaction gap, with invariance to probe direction/strength and sensitivity to relevant physical differences. Report top-1 accuracy and confidence intervals. A 10-way 90% target is illustrative, not a result.
 
-**Current limitation:** M0 scalar foot touch and proprioception do not yet provide object-relative displacement/deformation. The current motion channel is an agent-side proprioceptive proxy, and automatic object-contact segmentation is not validated. M2 code is an experimental learning core; the Stage 2 gate remains open.
+**Current limitation:** the M0 compliant pad provides local sensor deformation and a quasi-static force estimate, not whole-object displacement/deformation. Force calibration and floor-support rejection are not validated; contact masks still require sensor-derived preparation. M2 code is an experimental learning core; the Stage 2 gate remains open.
 
 ## M3 — Significance and viability
 
