@@ -10,7 +10,7 @@
 
 **Baselines:**
 1. random features;
-2. handcrafted signature in `e_jepa.rsm.ResistanceSignature`;
+2. handcrafted signature in e_jepa.rsm.ResistanceSignature;
 3. supervised physical-parameter upper bound;
 4. classical system-identification baseline where appropriate.
 
@@ -39,24 +39,16 @@ Include held-out combinations of physical parameters. Do not assume one push uni
 
 Only after H1–H3 are stable: compare touch-first, vision-first and matched-compute multimodal training. Measure examples and compute required to reach fixed downstream criteria.
 
-## Data split and leakage controls
+## H5 — Viability and significance (M3)
 
-- Split by object instance, not by randomly sampled time window.
-- Hold out combinations of physical parameters.
-- Keep simulator ground truth out of policy observations and representation-learning targets.
-- Tune thresholds on validation data only.
-- Freeze the evaluation protocol before the final run.
+**Question:** does a resistance representation improve the agent's ability to preserve energy and integrity while completing physical tasks?
 
-## Reporting requirements
+**Conditions:** resistance-enabled policy; matched resistance-ablated policy; curiosity-only control; no-viability-reward control. Keep task layouts, training budget and evaluation seeds matched.
 
-Every experiment record should include:
-- commit hash;
-- simulator and dependency versions;
-- random seed;
-- domain-randomisation ranges;
-- train/validation/test object IDs;
-- training steps and wall-clock time;
-- metrics and confidence intervals;
-- all ablations and failed runs.
+**Tasks:** avoid damaging obstacles and move a light object off a route while maintaining access to observable nutrient sites.
 
-No result should be described as demonstrated until the experiment has actually run and the logs are available.
+**Metrics:** cumulative weighted viability, final energy, final integrity, task completion, damage events, energy depletion and intervention/failure rate.
+
+**Controls:** freeze the M2 encoder for the first comparison; do not expose hidden object parameters or coordinates to the policy. Report held-out-seed means and 95% intervals.
+
+M3 is not demonstrated by the viability-state unit tests. The gate requires a trained policy experiment showing higher viability with resistance enabled than with resistance ablated.
