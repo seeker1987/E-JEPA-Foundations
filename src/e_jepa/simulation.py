@@ -29,6 +29,12 @@ JOINT_NAMES = tuple(
     for name in (f"hip_{leg}", f"knee_{leg}")
 )
 TOUCH_NAMES = tuple(f"touch_{leg}" for leg in LEG_NAMES)
+PAD_AXES = ("x", "y", "z")
+TACTILE_JOINT_NAMES = tuple(
+    f"pad_{axis}_{leg}" for leg in LEG_NAMES for axis in PAD_AXES
+)
+TACTILE_PAD_STIFFNESS = 250.0
+TACTILE_PAD_DAMPING = 2.0
 ACTION_SIZE = len(JOINT_NAMES)
 
 
@@ -85,6 +91,8 @@ class RSMEnvironment:
         self.object_parameters: list[ObjectParameters] = []
         self._joint_qpos_addresses: list[int] = []
         self._joint_qvel_addresses: list[int] = []
+        self._pad_qpos_addresses: list[int] = []
+        self._pad_qvel_addresses: list[int] = []
         self._sensor_slices: dict[str, slice] = {}
         self._actuator_ids: list[int] = []
 
@@ -200,8 +208,24 @@ class RSMEnvironment:
             ET.SubElement(lower, "joint", {"name": f"knee_{leg}", "type": "hinge", "axis": "0 1 0", "range": "-1.4 1.4"})
             self._add_geom(lower, name=f"lower_geom_{leg}", type="capsule", fromto="0 0 0 0 0 -0.18", size="0.027", mass="0.12")
             foot = ET.SubElement(lower, "body", {"name": f"foot_{leg}", "pos": "0 0 -0.18"})
-            self._add_geom(foot, name=f"foot_geom_{leg}", type="sphere", size="0.045", mass="0.08", friction="1.2 0.01 0.001")
-            ET.SubElement(foot, "site", {"name": f"pad_{leg}", "type": "box", "size": "0.05 0.05 0.05"})
+            # Three orthogonal slide joints share one sensor body so its
+            # mass/inertia is physically defined by the tactile-pad geom.
+            pad = ET.SubElement(foot, "body", {"name": f"pad_{leg}"})
+            for axis, axis_vector in zip(PAD_AXES, ("1 0 0", "0 1 0", "0 0 1")):
+                ET.SubElement(pad, "joint", {
+                    "name": f"pad_{axis}_{leg}", "type": "slide",
+                    "axis": axis_vector, "range": "-0.02 0.02",
+                    "limited": "true",
+                    "stiffness": str(TACTILE_PAD_STIFFNESS),
+                    "damping": str(TACTILE_PAD_DAMPING),
+                })
+            self._add_geom(
+                pad, name=f"foot_geom_{leg}", type="sphere",
+                size="0.045", mass="0.08", friction="1.2 0.01 0.001"
+            )
+            ET.SubElement(pad, "site", {
+                "name": f"pad_{leg}", "type": "box", "size": "0.05 0.05 0.05"
+            })
 
         # Movable objects are placed around the agent, with enough clearance at reset.
         positions = (
@@ -251,6 +275,12 @@ class RSMEnvironment:
             jid = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_JOINT, name)
             self._joint_qpos_addresses.append(int(self.model.jnt_qposadr[jid]))
             self._joint_qvel_addresses.append(int(self.model.jnt_dofadr[jid]))
+        self._pad_qpos_addresses = []
+        self._pad_qvel_addresses = []
+        for name in TACTILE_JOINT_NAMES:
+            jid = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_JOINT, name)
+            self._pad_qpos_addresses.append(int(self.model.jnt_qposadr[jid]))
+            self._pad_qvel_addresses.append(int(self.model.jnt_dofadr[jid]))
         self._sensor_slices = {}
         for name in ("imu_accel", "imu_gyro", *TOUCH_NAMES):
             sid = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_SENSOR, name)
@@ -300,11 +330,29 @@ class RSMEnvironment:
         touch = np.asarray(
             [sensors[self._sensor_slices[name]].copy() for name in TOUCH_NAMES], dtype=np.float32
         ).reshape(len(TOUCH_NAMES))
+        pad_deflection = np.asarray(
+            [self.data.qpos[i] for i in self._pad_qpos_addresses],
+            dtype=np.float32,
+        ).reshape(len(LEG_NAMES), len(PAD_AXES))
+        pad_deflection_velocity = np.asarray(
+            [self.data.qvel[i] for i in self._pad_qvel_addresses],
+            dtype=np.float32,
+        ).reshape(len(LEG_NAMES), len(PAD_AXES))
+        # Calibrated quasi-static estimate from the pad's spring-damper model.
+        # Dynamic inertial effects are not included; use as a sensor estimate,
+        # not as exact simulator contact-force ground truth.
+        pad_force_estimate = (
+            TACTILE_PAD_STIFFNESS * pad_deflection
+            + TACTILE_PAD_DAMPING * pad_deflection_velocity
+        ).astype(np.float32)
         return {
             "proprioception": np.concatenate([qpos, qvel]).astype(np.float32),
             "imu_acceleration": sensors[self._sensor_slices["imu_accel"]].astype(np.float32).copy(),
             "imu_angular_velocity": sensors[self._sensor_slices["imu_gyro"]].astype(np.float32).copy(),
             "touch_force": touch,
+            "tactile_pad_deflection": pad_deflection,
+            "tactile_pad_deflection_velocity": pad_deflection_velocity,
+            "tactile_pad_force_estimate": pad_force_estimate,
             "efference_copy": self.last_action.astype(np.float32).copy(),
         }
 
@@ -346,6 +394,39 @@ class RSMEnvironment:
                 }
             )
         return {"time": float(self.data.time), "objects": object_states}
+
+    def get_evaluation_object_contact_mask(self) -> np.ndarray:
+        """Return per-pad object-contact labels for evaluation only.
+
+        The labels are computed from MuJoCo's internal contact table and must
+        never be used as policy observations, training masks or pair labels.
+        Floor and wall contacts are excluded.
+        """
+        if self.data is None or self.model is None:
+            raise RuntimeError("call reset() before requesting evaluation contacts")
+        pad_geom_ids = [
+            mujoco.mj_name2id(
+                self.model, mujoco.mjtObj.mjOBJ_GEOM, f"foot_geom_{leg}"
+            )
+            for leg in LEG_NAMES
+        ]
+        object_geom_ids = {
+            mujoco.mj_name2id(
+                self.model, mujoco.mjtObj.mjOBJ_GEOM,
+                f"object_geom_{obj.object_id}",
+            )
+            for obj in self.object_parameters
+        }
+        labels = np.zeros(len(LEG_NAMES), dtype=bool)
+        for index in range(self.data.ncon):
+            contact = self.data.contact[index]
+            pair = {int(contact.geom1), int(contact.geom2)}
+            if not pair.intersection(object_geom_ids):
+                continue
+            for pad_index, pad_geom_id in enumerate(pad_geom_ids):
+                if pad_geom_id in pair:
+                    labels[pad_index] = True
+        return labels
 
     def close(self) -> None:
         self.model = None
