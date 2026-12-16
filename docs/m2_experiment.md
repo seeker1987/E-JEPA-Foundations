@@ -31,8 +31,10 @@ parameters are evaluation-only.
   - evaluate_contact_detection: compares M1 prediction-residual scores with
     raw tactile-force magnitude on held-out contact labels.
 - src/e_jepa/m2_data.py: extracts fixed-length windows from logged episodes
-  using a separately supplied sensor-derived contact mask. Training datasets
-  omit object IDs and physical properties.
+  using a sensor-derived contact mask. It includes a floor-only shear-threshold
+  calibration heuristic and an evaluator that compares candidate masks with
+  hidden MuJoCo object-contact labels. Evaluation labels are never used to
+  construct training features or masks.
 - scripts/train_m2.py: fits the encoder and saves weights plus a
   training-only report.
 - tests/test_m2.py and tests/test_m2_data.py: synthetic contract tests.
@@ -51,11 +53,25 @@ segment. At least two windows per track and two tracks are required.
 
 ## Run
 
-First create an M0 episode using EpisodeRecorder. Prepare a boolean
-contact_mask array of shape (episode_steps, tactile_pads), based on
-policy-visible sensor signals, then extract windows:
+First create an M0 episode using EpisodeRecorder. Estimate a lateral shear
+threshold from separate floor-only episodes, then create candidate masks from
+normal touch force plus lateral pad deflection. Compare those candidates with
+the evaluation-only object-contact labels before using them as training masks.
+The helper is deliberately only a candidate detector: it can miss purely
+normal contacts and has not been validated. Then extract windows:
 
-    from e_jepa.m2_data import extract_contact_probes, save_probe_traces
+    from e_jepa.m2_data import (
+        estimate_floor_shear_threshold, derive_sensor_contact_candidates,
+        evaluate_contact_candidates, extract_contact_probes, save_probe_traces,
+    )
+
+    # floor_only_deflection: (N, pads, 3), collected with object_count=0
+    shear_threshold = estimate_floor_shear_threshold(floor_only_deflection)
+    contact_mask = derive_sensor_contact_candidates(
+        touch_force, pad_deflection, shear_threshold=shear_threshold
+    )
+    # Evaluate against separate simulator labels; never train on these labels.
+    print(evaluate_contact_candidates(contact_mask, evaluation_contact_labels))
 
     traces = extract_contact_probes(
         "runs/episode.npz",
@@ -81,11 +97,19 @@ inertia and should be calibrated against known applied loads before quantitative
 material-property claims are made.
 
 The M2 extractor uses that vector force estimate and local tactile-skin
-deflection plus its per-step change. This is a better sensor-side response
-channel than body-proprioception change, but it is still **local sensor
-deformation**, not a direct measurement of whole-object displacement or
-object deformation. Object-relative motion remains an open measurement
-problem; do not describe this channel as object motion.
+deflection plus its per-step change. A floor-only calibration helper estimates
+a threshold for lateral pad travel; a candidate mask requires both normal
+touch load and lateral travel above this threshold. A separate evaluation-only
+MuJoCo contact label reports whether each pad is touching a movable object,
+excluding floor/wall contact, so false-positive and false-negative rates can
+be measured without leaking labels into training.
+
+This candidate detector is intentionally narrow: it may miss purely normal
+contacts, and floor friction can still create lateral travel. It is not a
+validated contact segmentation method. The tactile deformation channel is
+still **local sensor deformation**, not a direct measurement of whole-object
+displacement or object deformation. Object-relative motion remains an open
+measurement problem; do not describe this channel as object motion.
 
 Also, scalar foot touch includes support-surface contact. The contact mask must
 exclude ordinary floor support and isolate object interaction using
@@ -123,6 +147,7 @@ construction, pair labels, model fitting or training loss.
 
 - Active information-gain probe selection.
 - A validated policy that deliberately presses, drags and strikes objects.
-- Validated pad-force calibration and floor-support rejection.
+- Empirical pad-force calibration against known loads.
+- A validated floor-support rejection/contact segmentation method.
 - Direct object-relative motion/deformation sensing without leaking simulator state.
 - A validated 10-way held-out-object re-identification result.
