@@ -14,7 +14,7 @@ from .m2 import (
 )
 from .m2_data import (
     estimate_floor_shear_threshold, derive_sensor_contact_candidates,
-    extract_contact_probes, save_probe_traces, load_probe_traces,
+    evaluate_contact_candidates, extract_contact_probes, save_probe_traces, load_probe_traces,
 )
 
 __all__ = [
@@ -38,6 +38,7 @@ __all__ = [
     "evaluate_contact_detection",
     "estimate_floor_shear_threshold",
     "derive_sensor_contact_candidates",
+    "evaluate_contact_candidates",
     "extract_contact_probes",
     "save_probe_traces",
     "load_probe_traces",
