@@ -80,7 +80,22 @@ normal contacts and has not been validated. Then extract windows:
     )
     save_probe_traces("runs/m2/probes.npz", traces)
 
-Fit the model:
+For an initial sensor-calibration collection, run:
+
+    python scripts/collect_m2_calibration.py --steps 1200 --seed 2026
+
+This writes:
+- floor-only sensor streams;
+- object-interaction sensor streams;
+- a separate evaluation file containing hidden MuJoCo pad/object contact labels;
+- a JSON report comparing sensor-derived contact candidates with those labels.
+
+The collector uses a scripted multi-leg excitation, not a learned or closed-loop
+probing policy. If it records few or no object contacts, the excitation must be
+redesigned before treating the dataset as useful. Evaluation labels must never
+be merged into the training NPZ or used to create the training contact mask.
+
+Fit the model only after a valid sensor-derived mask has been established:
 
     python scripts/train_m2.py --dataset runs/m2/probes.npz --output-dir runs/m2/model
 
@@ -146,7 +161,8 @@ construction, pair labels, model fitting or training loss.
 ## What is not yet implemented
 
 - Active information-gain probe selection.
-- A validated policy that deliberately presses, drags and strikes objects.
+- A learned or closed-loop policy that deliberately presses, drags and strikes objects.
+- A multi-seed calibration result showing acceptable floor false-positive and object-contact recall rates.
 - Empirical pad-force calibration against known loads.
 - A validated floor-support rejection/contact segmentation method.
 - Direct object-relative motion/deformation sensing without leaking simulator state.
