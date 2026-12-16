@@ -350,6 +350,13 @@ class RSMEnvironment:
             [self.data.qvel[i] for i in self._pad_qvel_addresses],
             dtype=np.float32,
         ).reshape(len(LEG_NAMES), len(PAD_AXES))
+        # Calibrated quasi-static estimate from the pad's spring-damper model.
+        # Dynamic inertial effects are not included; use as a sensor estimate,
+        # not as exact simulator contact-force ground truth.
+        pad_force_estimate = (
+            TACTILE_PAD_STIFFNESS * pad_deflection
+            + TACTILE_PAD_DAMPING * pad_deflection_velocity
+        ).astype(np.float32)
         return {
             "proprioception": np.concatenate([qpos, qvel]).astype(np.float32),
             "imu_acceleration": sensors[self._sensor_slices["imu_accel"]].astype(np.float32).copy(),
@@ -357,6 +364,7 @@ class RSMEnvironment:
             "touch_force": touch,
             "tactile_pad_deflection": pad_deflection,
             "tactile_pad_deflection_velocity": pad_deflection_velocity,
+            "tactile_pad_force_estimate": pad_force_estimate,
             "efference_copy": self.last_action.astype(np.float32).copy(),
         }
 
