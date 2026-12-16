@@ -1,9 +1,17 @@
+import importlib.util
+from pathlib import Path
+
 import numpy as np
 import pytest
 
 pytest.importorskip("mujoco")
 
-from scripts.collect_v02_controlled_pushes import collect
+_SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "collect_v02_controlled_pushes.py"
+_SPEC = importlib.util.spec_from_file_location("collect_v02_controlled_pushes", _SCRIPT)
+_MODULE = importlib.util.module_from_spec(_SPEC)
+assert _SPEC is not None and _SPEC.loader is not None
+_SPEC.loader.exec_module(_MODULE)
+collect = _MODULE.collect
 
 
 def test_controlled_push_produces_contact_and_object_motion_without_leaking_labels():
