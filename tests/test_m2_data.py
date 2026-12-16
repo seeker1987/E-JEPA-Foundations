@@ -3,6 +3,7 @@ import numpy as np
 from e_jepa.m2_data import (
     estimate_floor_shear_threshold,
     derive_sensor_contact_candidates,
+    evaluate_contact_candidates,
     extract_contact_probes,
     save_probe_traces,
     load_probe_traces,
@@ -95,3 +96,17 @@ def test_contact_candidates_require_touch_and_lateral_deflection():
         touch, deflection, shear_threshold=0.001, min_touch_force=0.5
     )
     np.testing.assert_array_equal(candidates, [[False, True]])
+
+
+
+def test_evaluate_sensor_contact_candidates_against_hidden_labels():
+    labels = np.array([[False, True], [False, True], [True, False]])
+    candidates = np.array([[False, True], [True, True], [True, False]])
+    metrics = evaluate_contact_candidates(candidates, labels)
+    assert metrics["true_positive"] == 3
+    assert metrics["false_positive"] == 1
+    assert metrics["false_negative"] == 0
+    assert metrics["true_negative"] == 2
+    assert metrics["precision"] == 0.75
+    assert metrics["recall"] == 1.0
+    assert metrics["false_positive_rate"] == 1 / 3
