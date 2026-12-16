@@ -1,0 +1,37 @@
+ExoStudio — third-party notices
+
+This build includes or uses the following third-party software. Preserve the
+associated license terms when redistributing the application.
+
+PySide6 Essentials / Qt for Python / Shiboken 6
+  Community edition: LGPLv3 or GPLv3, depending on the component. The app
+  bundles Qt shared libraries and Python bindings. The distributor must comply
+  with the applicable LGPL terms or use a Qt commercial license. Qt licensing:
+  https://doc.qt.io/qtforpython-6/commercial/index.html
+
+MuJoCo 3.17.0
+  Apache License 2.0. License and copyright notices must be preserved.
+  https://github.com/google-deepmind/mujoco/blob/main/LICENSE
+
+NumPy 2.5.5
+  BSD 3-Clause license.
+  https://github.com/numpy/numpy/blob/main/LICENSE.txt
+
+ezdxf 1.4.5
+  MIT license.
+  https://github.com/mozman/ezdxf/blob/master/LICENSE
+
+PyInstaller 6.22.3 (build tool)
+  GPL with an exception allowing distribution of binaries produced from your
+  own source. It is not copied into the runtime application bundle.
+  https://github.com/pyinstaller/pyinstaller/blob/develop/doc/license.rst
+
+LibreDWG 0.15 (standalone macOS app bundle only)
+  The DWG converter is shipped as a separate dwgread executable and dynamic
+  library under GPL-3.0-or-later. The app bundle includes the corresponding
+  COPYING text and upstream source archive in Contents/Resources/libredwg/.
+  Preserve these notices and satisfy the GPL when redistributing this build.
+  Obtain legal review before commercial distribution. Source installs of the
+  Python package do not include LibreDWG and may use a separately installed
+  converter.
+  https://github.com/LibreDWG/libredwg

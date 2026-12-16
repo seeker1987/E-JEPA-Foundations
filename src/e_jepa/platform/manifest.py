@@ -129,7 +129,7 @@ def _validate_robot(path: Path, data: dict, issues: list[str]) -> None:
     cad_sources = _list(cad.get("source_files"), "cad.source_files", issues)
     for index, source_file in enumerate(cad_sources):
         row = _mapping(source_file, f"cad.source_files[{index}]", issues)
-        if not _choice(row.get("format"), {"fcstd", "step", "iges", "stl", "obj", "ply"}):
+        if not _choice(row.get("format"), {"fcstd", "step", "iges", "stl", "obj", "ply", "dxf", "dwg"}):
             issues.append(f"cad.source_files[{index}].format: unsupported CAD format")
         _reference_exists(path, row.get("path"), f"cad.source_files[{index}].path", issues)
     _reference_exists(path, cad.get("assembly_file"), "cad.assembly_file", issues)

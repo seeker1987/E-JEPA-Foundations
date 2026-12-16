@@ -1,0 +1,142 @@
+<mujoco model="hexapod_scout">
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep="0.002" integrator="implicitfast" gravity="0 0 -9.81"/>
+  <default>
+    <joint damping="0.4" armature="0.01"/>
+    <geom friction="0.9 0.01 0.001" solref="0.02 1" solimp="0.9 0.95 0.001" condim="3"/>
+  </default>
+  <worldbody>
+    <light pos="0 -1 2" dir="0 0 -1"/>
+    <camera name="top_camera" pos="0 0 1.8" quat="1 0 0 0"/>
+    <geom name="terrain" type="plane" size="5 5 0.1"/>
+    <body name="torso" pos="0 0 0.30">
+      <freejoint name="root_free"/>
+      <geom name="torso_shell" type="ellipsoid" size="0.13 0.09 0.05" mass="2.0" rgba="0.2 0.45 0.65 1"/>
+      <site name="body_imu" pos="0 0 0.02" size="0.006"/>
+
+      <body name="front_left_hip" pos="0.09 0.06 0">
+        <joint name="front_left_hip_yaw" type="hinge" axis="0 0 1" range="-0.9 0.9"/>
+        <geom name="front_left_upper" type="capsule" fromto="0 0 0 0.05 0.09 -0.02" size="0.024" mass="0.15"/>
+        <body name="front_left_knee" pos="0.05 0.09 -0.02">
+          <joint name="front_left_knee_pitch" type="hinge" axis="0 1 0" range="-1.2 1.2"/>
+          <geom name="front_left_lower" type="capsule" fromto="0 0 0 0.02 0 -0.14" size="0.018" mass="0.12"/>
+          <body name="front_left_foot" pos="0.02 0 -0.14">
+            <geom name="front_left_pad" type="sphere" size="0.032" mass="0.07" rgba="0.8 0.5 0.2 1"/>
+            <site name="front_left_touch_site" size="0.04"/>
+            <site name="front_left_ft_site" size="0.004"/>
+          </body>
+        </body>
+      </body>
+
+      <body name="middle_left_hip" pos="0 0.075 0">
+        <joint name="middle_left_hip_yaw" type="hinge" axis="0 0 1" range="-0.9 0.9"/>
+        <geom name="middle_left_upper" type="capsule" fromto="0 0 0 0 0.12 -0.02" size="0.024" mass="0.15"/>
+        <body name="middle_left_knee" pos="0 0.12 -0.02">
+          <joint name="middle_left_knee_pitch" type="hinge" axis="0 1 0" range="-1.2 1.2"/>
+          <geom name="middle_left_lower" type="capsule" fromto="0 0 0 0 0 -0.14" size="0.018" mass="0.12"/>
+          <body name="middle_left_foot" pos="0 0 -0.14">
+            <geom name="middle_left_pad" type="sphere" size="0.032" mass="0.07" rgba="0.8 0.5 0.2 1"/>
+            <site name="middle_left_touch_site" size="0.04"/>
+            <site name="middle_left_ft_site" size="0.004"/>
+          </body>
+        </body>
+      </body>
+
+      <body name="rear_left_hip" pos="-0.09 0.06 0">
+        <joint name="rear_left_hip_yaw" type="hinge" axis="0 0 1" range="-0.9 0.9"/>
+        <geom name="rear_left_upper" type="capsule" fromto="0 0 0 -0.05 0.09 -0.02" size="0.024" mass="0.15"/>
+        <body name="rear_left_knee" pos="-0.05 0.09 -0.02">
+          <joint name="rear_left_knee_pitch" type="hinge" axis="0 1 0" range="-1.2 1.2"/>
+          <geom name="rear_left_lower" type="capsule" fromto="0 0 0 -0.02 0 -0.14" size="0.018" mass="0.12"/>
+          <body name="rear_left_foot" pos="-0.02 0 -0.14">
+            <geom name="rear_left_pad" type="sphere" size="0.032" mass="0.07" rgba="0.8 0.5 0.2 1"/>
+            <site name="rear_left_touch_site" size="0.04"/>
+            <site name="rear_left_ft_site" size="0.004"/>
+          </body>
+        </body>
+      </body>
+
+      <body name="front_right_hip" pos="0.09 -0.06 0">
+        <joint name="front_right_hip_yaw" type="hinge" axis="0 0 1" range="-0.9 0.9"/>
+        <geom name="front_right_upper" type="capsule" fromto="0 0 0 0.05 -0.09 -0.02" size="0.024" mass="0.15"/>
+        <body name="front_right_knee" pos="0.05 -0.09 -0.02">
+          <joint name="front_right_knee_pitch" type="hinge" axis="0 1 0" range="-1.2 1.2"/>
+          <geom name="front_right_lower" type="capsule" fromto="0 0 0 0.02 0 -0.14" size="0.018" mass="0.12"/>
+          <body name="front_right_foot" pos="0.02 0 -0.14">
+            <geom name="front_right_pad" type="sphere" size="0.032" mass="0.07" rgba="0.8 0.5 0.2 1"/>
+            <site name="front_right_touch_site" size="0.04"/>
+            <site name="front_right_ft_site" size="0.004"/>
+          </body>
+        </body>
+      </body>
+
+      <body name="middle_right_hip" pos="0 -0.075 0">
+        <joint name="middle_right_hip_yaw" type="hinge" axis="0 0 1" range="-0.9 0.9"/>
+        <geom name="middle_right_upper" type="capsule" fromto="0 0 0 0 -0.12 -0.02" size="0.024" mass="0.15"/>
+        <body name="middle_right_knee" pos="0 -0.12 -0.02">
+          <joint name="middle_right_knee_pitch" type="hinge" axis="0 1 0" range="-1.2 1.2"/>
+          <geom name="middle_right_lower" type="capsule" fromto="0 0 0 0 0 -0.14" size="0.018" mass="0.12"/>
+          <body name="middle_right_foot" pos="0 0 -0.14">
+            <geom name="middle_right_pad" type="sphere" size="0.032" mass="0.07" rgba="0.8 0.5 0.2 1"/>
+            <site name="middle_right_touch_site" size="0.04"/>
+            <site name="middle_right_ft_site" size="0.004"/>
+          </body>
+        </body>
+      </body>
+
+      <body name="rear_right_hip" pos="-0.09 -0.06 0">
+        <joint name="rear_right_hip_yaw" type="hinge" axis="0 0 1" range="-0.9 0.9"/>
+        <geom name="rear_right_upper" type="capsule" fromto="0 0 0 -0.05 -0.09 -0.02" size="0.024" mass="0.15"/>
+        <body name="rear_right_knee" pos="-0.05 -0.09 -0.02">
+          <joint name="rear_right_knee_pitch" type="hinge" axis="0 1 0" range="-1.2 1.2"/>
+          <geom name="rear_right_lower" type="capsule" fromto="0 0 0 -0.02 0 -0.14" size="0.018" mass="0.12"/>
+          <body name="rear_right_foot" pos="-0.02 0 -0.14">
+            <geom name="rear_right_pad" type="sphere" size="0.032" mass="0.07" rgba="0.8 0.5 0.2 1"/>
+            <site name="rear_right_touch_site" size="0.04"/>
+            <site name="rear_right_ft_site" size="0.004"/>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <motor name="front_left_hip_motor" joint="front_left_hip_yaw" ctrllimited="true" ctrlrange="-2 2"/>
+    <motor name="front_left_knee_motor" joint="front_left_knee_pitch" ctrllimited="true" ctrlrange="-2 2"/>
+    <motor name="middle_left_hip_motor" joint="middle_left_hip_yaw" ctrllimited="true" ctrlrange="-2 2"/>
+    <motor name="middle_left_knee_motor" joint="middle_left_knee_pitch" ctrllimited="true" ctrlrange="-2 2"/>
+    <motor name="rear_left_hip_motor" joint="rear_left_hip_yaw" ctrllimited="true" ctrlrange="-2 2"/>
+    <motor name="rear_left_knee_motor" joint="rear_left_knee_pitch" ctrllimited="true" ctrlrange="-2 2"/>
+    <motor name="front_right_hip_motor" joint="front_right_hip_yaw" ctrllimited="true" ctrlrange="-2 2"/>
+    <motor name="front_right_knee_motor" joint="front_right_knee_pitch" ctrllimited="true" ctrlrange="-2 2"/>
+    <motor name="middle_right_hip_motor" joint="middle_right_hip_yaw" ctrllimited="true" ctrlrange="-2 2"/>
+    <motor name="middle_right_knee_motor" joint="middle_right_knee_pitch" ctrllimited="true" ctrlrange="-2 2"/>
+    <motor name="rear_right_hip_motor" joint="rear_right_hip_yaw" ctrllimited="true" ctrlrange="-2 2"/>
+    <motor name="rear_right_knee_motor" joint="rear_right_knee_pitch" ctrllimited="true" ctrlrange="-2 2"/>
+  </actuator>
+  <sensor>
+    <accelerometer name="base_accelerometer" site="body_imu"/>
+    <gyro name="base_gyroscope" site="body_imu"/>
+    <jointpos name="front_left_hip_position" joint="front_left_hip_yaw"/>
+    <jointvel name="front_left_hip_velocity" joint="front_left_hip_yaw"/>
+    <jointpos name="front_left_knee_position" joint="front_left_knee_pitch"/>
+    <jointvel name="front_left_knee_velocity" joint="front_left_knee_pitch"/>
+    <touch name="front_left_touch" site="front_left_touch_site"/>
+    <force name="front_left_force" site="front_left_ft_site"/>
+    <torque name="front_left_torque" site="front_left_ft_site"/>
+    <touch name="middle_left_touch" site="middle_left_touch_site"/>
+    <force name="middle_left_force" site="middle_left_ft_site"/>
+    <torque name="middle_left_torque" site="middle_left_ft_site"/>
+    <touch name="rear_left_touch" site="rear_left_touch_site"/>
+    <force name="rear_left_force" site="rear_left_ft_site"/>
+    <torque name="rear_left_torque" site="rear_left_ft_site"/>
+    <touch name="front_right_touch" site="front_right_touch_site"/>
+    <force name="front_right_force" site="front_right_ft_site"/>
+    <torque name="front_right_torque" site="front_right_ft_site"/>
+    <touch name="middle_right_touch" site="middle_right_touch_site"/>
+    <force name="middle_right_force" site="middle_right_ft_site"/>
+    <torque name="middle_right_torque" site="middle_right_ft_site"/>
+    <touch name="rear_right_touch" site="rear_right_touch_site"/>
+    <force name="rear_right_force" site="rear_right_ft_site"/>
+    <torque name="rear_right_torque" site="rear_right_ft_site"/>
+  </sensor>
+</mujoco>

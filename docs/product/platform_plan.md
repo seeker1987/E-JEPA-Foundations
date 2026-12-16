@@ -1,6 +1,6 @@
 # Planetary Robotics World Builder — product plan
 
-**Working product name:** Planetary Robotics Foundry (placeholder)
+**Product name:** ExoStudio
 
 **Product promise:** design a robot from CAD, place it in a versioned physical
 world, run a reproducible mission benchmark, inspect its actions and sensor
