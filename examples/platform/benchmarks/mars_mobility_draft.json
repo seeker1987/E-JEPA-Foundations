@@ -1,0 +1,28 @@
+{
+  "manifest_version": "0.1",
+  "kind": "benchmark",
+  "id": "mars_mobility_draft",
+  "name": "Mars scout mobility benchmark — draft",
+  "description": "Draft benchmark contract; terrain generator and scoring runner are not yet implemented.",
+  "units": "SI",
+  "status": "draft",
+  "world_manifest": "../worlds/mars_crater_demo.json",
+  "robot_manifests": ["../robots/hexapod_scout.json"],
+  "tasks": [
+    {"id": "rocky_surface_traverse", "status": "planned", "objective": "Traverse a seeded obstacle field to a waypoint while maintaining recoverable stability.", "limits": {"distance_m": 5.0, "max_tip_events": 0, "max_peak_force_N": 250.0}},
+    {"id": "foot_contact_probe", "status": "planned", "objective": "Probe the surface and estimate contact resistance from first-person action and force feedback.", "limits": {"max_contact_force_N": 100.0, "probe_sites": 3}}
+  ],
+  "seeds": [4301, 4302, 4303, 4304, 4305],
+  "splits": {
+    "holdout_axes": ["terrain", "material", "gravity", "action_seed"],
+    "train_worlds": ["mars_flat_training"],
+    "test_worlds": ["mars_crater_heldout"]
+  },
+  "metrics": [
+    {"id": "mission_success", "unit": "fraction", "direction": "maximize", "threshold": 0.8},
+    {"id": "energy_consumed", "unit": "J", "direction": "minimize", "threshold": null},
+    {"id": "sinkage", "unit": "m", "direction": "minimize", "threshold": null},
+    {"id": "peak_contact_force", "unit": "N", "direction": "minimize", "threshold": 250.0},
+    {"id": "material_estimate_error", "unit": "normalized", "direction": "minimize", "threshold": null}
+  ]
+}
