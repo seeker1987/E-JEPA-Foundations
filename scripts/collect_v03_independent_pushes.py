@@ -11,7 +11,7 @@ def run_episode(mass,friction,stiffness,damping,seed,episode_id,condition_id):
     xml=f"""<mujoco model="e_jepa_v03"><compiler angle="radian" autolimits="true"/>
     <option timestep="0.002" integrator="implicitfast" gravity="0 0 -9.81"/>
     <default><joint damping="0.2" armature="0.01"/><geom friction="0.8 0.005 0.0001" solref="0.02 1" solimp="0.9 0.95 0.001" condim="3"/></default>
-    <worldbody><light pos="0 0 3" dir="0 0 -1"/><geom name="floor" type="plane" size="2 1 0.1" friction="1.0 0.005 0.0001"/>
+    <worldbody><light pos="0 0 3" dir="0 0 -1"/><geom name="floor" type="plane" size="2 1 0.1" friction="0.05 0.005 0.0001"/>
     <body name="pusher" pos="-0.45 0 0.10"><joint name="pusher_slide" type="slide" axis="1 0 0" range="0 0.85"/>
     <geom type="box" size="0.08 0.14 0.10" mass="0.5"/><site name="pusher_touch_site" type="box" size="0.079 0.139 0.099"/></body>
     <body name="object" pos="0.12 0 0.09"><freejoint name="object_free"/>
