@@ -27,7 +27,7 @@ The immediate engineering priority is M0–M2. Failure at M1 or M2 is a reason t
 - M1 contact-free collector, seed-separated validation, and per-dimension metrics against persistence.
 - Prediction-residual contact detector.
 - M2 learned resistance encoder prototype with cross-probe prediction and contrastive contact-track learning.
-- M2 probe-trace extraction uses vector tactile-force estimates and local pad deformation; a floor-calibrated lateral-contact candidate helper and evaluation-only MuJoCo contact labels are available. Force calibration, object-relative motion and segmentation validation remain open.
+- M2 probe-trace extraction uses vector tactile-force estimates and local pad deformation; floor-calibrated lateral-contact candidates, evaluation-only MuJoCo contact labels and an exploratory data-collection script are available. Force calibration, object-relative motion and segmentation validation remain open.
 - Unit tests and GitHub Actions CI.
 
 ## Quick start
@@ -67,6 +67,7 @@ The smoke script saves sensorimotor streams to `runs/m0_smoke.npz`. Hidden simul
 - `src/e_jepa/m2.py` — learned cross-probe resistance encoder and evaluation metrics.
 - `src/e_jepa/m2_data.py` — contact-probe extraction and training dataset I/O.
 - `scripts/train_m2.py` — fit the M2 resistance encoder from prepared probe traces.
+- `scripts/collect_m2_calibration.py` — collect floor-only and exploratory object-interaction sensor streams with separate evaluation labels.
 - `docs/m2_experiment.md` — M2 data protocol, evaluation and limitations.
 - `examples/m0_smoke.py` — headless randomized-action smoke run.
 - `docs/m0_simulation.md` — M0 specification and implementation notes.
