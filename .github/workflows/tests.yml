@@ -44,7 +44,11 @@ jobs:
       - name: Collect independent seeded v0.3 episodes
         if: matrix.os == 'ubuntu-latest'
         run: python scripts/collect_v03_independent_pushes.py --output-dir runs/v0.3-independent-ci --episodes-per-condition 2
-      - name: Upload independent v0.3 pilot data
+      - name: Benchmark v0.3 held-out-condition outcomes
+        if: matrix.os == 'ubuntu-latest'
+        run: python scripts/benchmark_v03_outcomes.py --data-dir runs/v0.3-independent-ci --output runs/v0.3-independent-ci/benchmark.json
+
+      - name: Upload independent v0.3 pilot data and benchmark
         if: matrix.os == 'ubuntu-latest'
         uses: actions/upload-artifact@v4
         with:
