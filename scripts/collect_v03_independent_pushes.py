@@ -57,7 +57,11 @@ def collect_sweep(output_dir,episodes_per_condition=5,base_seed=7000,
     sp={}; ep={}; reports=[]; eid=0
     for cid,(m,f,k) in enumerate(product(masses,frictions,stiffnesses)):
         for local in range(episodes_per_condition):
-            seed=int(base_seed+cid*1009+local*37)
+            # Matched seed schedule: identical nuisance randomisation across
+            # physical conditions for each replicate index. This isolates
+            # material-parameter effects more cleanly while preserving
+            # independent replicates across local episode indices.
+            seed=int(base_seed+local*37)
             s,e,r=run_episode(m,f,k,damping,seed,eid,cid)
             for key,val in s.items(): sp.setdefault(key,[]).append(val)
             for key,val in e.items(): ep.setdefault(key,[]).append(val)
